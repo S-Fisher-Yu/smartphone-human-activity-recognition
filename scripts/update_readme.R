@@ -424,27 +424,27 @@ build_readme_tuning <- function(
   if (identical(language, "en")) {
     return(c(
       "",
-      "The five models share one tested `caret::train()` engine. Each model keeps its own registered hyperparameter grid; both protocols evaluate the same model configurations while enforcing different data and preprocessing boundaries.",
+      "The five models use the same tested `caret::train()` engine, and each model has its own registered hyperparameter grid. Both evaluation designs test identical model configurations; only the data split and preprocessing boundaries differ.",
       "",
       "| Model | Registered hyperparameter grid | Configurations |",
       "|---|---|---:|",
       grid_rows,
       "",
       sprintf(
-        "The registry contains **%d configurations per protocol**. With %d-fold cross-validation, this produces **%d fold fits per protocol** before the five selected models are refitted.",
+        "The registry defines **%d configurations per evaluation design**. With %d-fold cross-validation, the workflow evaluates **%d model-fold combinations per design** before refitting the five selected models on the complete training partition.",
         configuration_count,
         as.integer(fold_count),
         configuration_count * as.integer(fold_count)
       ),
       "",
-      "| Model | Random-row selected | Random-row CV Accuracy | Participant-wise selected | Participant-wise CV Accuracy |",
+      "| Model | Sample-level split: selected parameters | Sample-level CV Accuracy | Participant-separated: selected parameters | Participant-separated CV Accuracy |",
       "|---|---|---:|---|---:|",
       selected_rows,
       "",
-      "Hyperparameters are selected using cross-validation Accuracy only. The final holdout metrics in the Key Finding section are not used for tuning.",
+      "Hyperparameters are selected only from cross-validation Accuracy. The final holdout metrics reported in Key Finding do not influence model selection.",
       "",
       paste0(
-        "The selected rows are validated against the complete tuning artifacts for [`",
+        "The selected configurations are checked against the complete tuning records for [`",
         unique(baseline$run_id),
         "`](artifacts/runs/",
         unique(baseline$run_id),
@@ -460,27 +460,27 @@ build_readme_tuning <- function(
 
   c(
     "",
-    "五个模型共用一个经过测试的 `caret::train()` 引擎。每个模型保留独立注册的超参数网格；两种协议评估相同的模型配置，但采用不同的数据划分与预处理边界。",
+    "五种模型使用同一个经过测试的 `caret::train()` 训练流程，每种模型都有独立的超参数网格。两种评估方案测试完全相同的模型配置，区别只在于数据划分和预处理边界。",
     "",
     "| 模型 | 已注册的超参数网格 | 配置数 |",
     "|---|---|---:|",
     grid_rows,
     "",
     sprintf(
-      "每种协议的注册表共包含 **%d 个配置**。配合 %d 折交叉验证，在重新拟合五个最终模型之前，每种协议会执行 **%d 次折内拟合**。",
+      "每种评估方案包含 **%d 组候选配置**。采用 %d 折交叉验证后，每种方案需要评估 **%d 个“模型配置 × 验证折”组合**，再用完整训练集重新拟合选出的五种模型。",
       configuration_count,
       as.integer(fold_count),
       configuration_count * as.integer(fold_count)
     ),
     "",
-    "| 模型 | 随机行协议选择 | 随机行 CV Accuracy | 按参与者协议选择 | 按参与者 CV Accuracy |",
+    "| 模型 | 按样本随机划分：所选参数 | 按样本划分 CV Accuracy | 参与者隔离：所选参数 | 参与者隔离 CV Accuracy |",
     "|---|---|---:|---|---:|",
     selected_rows,
     "",
-    "超参数只依据交叉验证 Accuracy 进行选择；核心发现中的最终留出集指标不参与调参。",
+    "超参数只依据交叉验证 Accuracy 选择，核心发现中报告的最终测试集指标不参与模型选择。",
     "",
     paste0(
-      "所选配置已与完整调参产物 [`",
+      "所选配置已与完整调参记录 [`",
       unique(baseline$run_id),
       "`](artifacts/runs/",
       unique(baseline$run_id),
@@ -522,25 +522,25 @@ build_readme_results <- function(
   if (identical(language, "en")) {
     return(c(
       "",
-      "| Model | Random-row Accuracy | Participant-wise Accuracy | Accuracy delta (pp) | Random-row Macro-F1 | Participant-wise Macro-F1 | Macro-F1 delta (pp) |",
+      "| Model | Sample-level Accuracy | Participant-separated Accuracy | Accuracy difference (pp) | Sample-level Macro-F1 | Participant-separated Macro-F1 | Macro-F1 difference (pp) |",
       "|---|---:|---:|---:|---:|---:|---:|",
       rows,
       "",
       sprintf(
-        "**Participant-wise headline.** %s ranked first on the official unseen-participant test set (Accuracy %.3f; Macro-F1 %.3f).",
+        "**Best participant-separated result.** %s ranked first on the official participant-disjoint test set (Accuracy %.3f; Macro-F1 %.3f).",
         best$model_label,
         best$subjectwise_test_accuracy,
         best$subjectwise_test_macro_f1
       ),
       "",
       sprintf(
-        "**Largest observed Accuracy change.** %s changed by %+.2f percentage points relative to the random-row baseline.",
+        "**Largest observed Accuracy difference.** The difference for %s was %+.2f percentage points relative to the sample-level random split.",
         largest_drop$model_label,
         largest_drop$accuracy_delta_pp
       ),
       "",
       paste0(
-        "Generated from completed runs `",
+        "These values come from completed runs `",
         unique(comparison$baseline_run_id),
         "` and `",
         unique(comparison$subjectwise_run_id),
@@ -549,32 +549,32 @@ build_readme_results <- function(
         "`."
       ),
       "",
-      "The two protocols use different test rows, so these deltas are not a causal estimate of leakage alone. They combine the stricter participant boundary with holdout composition and difficulty.",
+      "The two evaluation designs use different test samples. These differences therefore do not isolate the causal effect of participant overlap; they also reflect test-set composition and difficulty.",
       ""
     ))
   }
 
   c(
     "",
-    "| 模型 | 随机行 Accuracy | 按参与者 Accuracy | Accuracy 差值（百分点） | 随机行 Macro-F1 | 按参与者 Macro-F1 | Macro-F1 差值（百分点） |",
+    "| 模型 | 按样本划分 Accuracy | 参与者隔离 Accuracy | Accuracy 差值（百分点） | 按样本划分 Macro-F1 | 参与者隔离 Macro-F1 | Macro-F1 差值（百分点） |",
     "|---|---:|---:|---:|---:|---:|---:|",
     rows,
     "",
     sprintf(
-      "**按参与者划分的核心结果。** %s 在官方未见参与者测试集上排名第一（Accuracy %.3f；Macro-F1 %.3f）。",
+      "**参与者隔离评估结果。** %s 在官方参与者互斥测试集上排名第一（Accuracy %.3f；Macro-F1 %.3f）。",
       best$model_label,
       best$subjectwise_test_accuracy,
       best$subjectwise_test_macro_f1
     ),
     "",
     sprintf(
-      "**观察到的最大 Accuracy 变化。** 与随机行基线相比，%s 的 Accuracy 变化为 %+.2f 个百分点。",
+      "**最大的 Accuracy 差值。** 以按样本随机划分为参照，%s 的 Accuracy 差值为 %+.2f 个百分点。",
       largest_drop$model_label,
       largest_drop$accuracy_delta_pp
     ),
     "",
     paste0(
-      "结果生成自已完成的运行 `",
+      "这些数值来自已完成的运行 `",
       unique(comparison$baseline_run_id),
       "` 和 `",
       unique(comparison$subjectwise_run_id),
@@ -583,7 +583,7 @@ build_readme_results <- function(
       "`。"
     ),
     "",
-    "两种协议使用不同的测试样本，因此这些差值不能单独视为数据泄漏的因果估计；它们同时反映了更严格的参与者边界、留出集组成和任务难度。",
+    "两种评估方案使用不同的测试样本，因此这些差值不能单独解释为参与者重叠造成的因果影响；测试集组成和任务难度也会影响差值。",
     ""
   )
 }

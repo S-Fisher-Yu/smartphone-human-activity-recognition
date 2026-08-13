@@ -120,7 +120,7 @@ test_that("README tuning summary maps every model to its protocol result", {
     fixed = TRUE
   )
   expect_match(text, "28 configurations", fixed = TRUE)
-  expect_match(text, "140 fold fits per protocol", fixed = TRUE)
+  expect_match(text, "140 model-fold combinations per design", fixed = TRUE)
 })
 
 test_that("stable metrics select maxima from complete registered tuning artifacts", {
@@ -269,7 +269,7 @@ test_that("English and Chinese README results share quantitative evidence", {
   expect_identical(model_rows(english), model_rows(chinese))
   expect_match(
     paste(chinese, collapse = "\n"),
-    "按参与者划分的核心结果",
+    "参与者隔离评估结果",
     fixed = TRUE
   )
   expect_match(
@@ -321,7 +321,11 @@ test_that("English and Chinese tuning blocks share registry evidence", {
   }
 
   expect_identical(model_rows(english), model_rows(chinese))
-  expect_match(paste(chinese, collapse = "\n"), "五个模型共用", fixed = TRUE)
+  expect_match(
+    paste(chinese, collapse = "\n"),
+    "五种模型使用同一个",
+    fixed = TRUE
+  )
   expect_match(paste(chinese, collapse = "\n"), "140", fixed = TRUE)
 })
 
@@ -373,7 +377,7 @@ test_that("README rendering is atomic and removes stale block content", {
   expect_false(any(grepl("过期调参", rendered, fixed = TRUE)))
   expect_true(any(grepl("generated tuning", rendered, fixed = TRUE)))
   expect_true(any(grepl("生成的调参结果", rendered, fixed = TRUE)))
-  expect_true(any(grepl("Generated from completed runs", rendered, fixed = TRUE)))
+  expect_true(any(grepl("These values come from completed runs", rendered, fixed = TRUE)))
   for (marker in c(
     "<!-- RESULTS_START -->",
     "<!-- RESULTS_END -->",
@@ -438,12 +442,36 @@ test_that("public documentation is consolidated and contribution-neutral", {
   for (heading in chinese_headings) {
     expect_gt(regexpr(heading, readme, fixed = TRUE)[[1]], chinese_anchor)
   }
-  expect_match(readme, "portfolio-focused reconstruction", fixed = TRUE)
   expect_match(
     readme,
-    "以作品集呈现为目标的重新构建与方法扩展",
+    "This portfolio repository reconstructs and extends the methodology",
     fixed = TRUE
   )
+  expect_match(
+    readme,
+    "本作品集仓库基于早期协作完成的学术项目进行重建",
+    fixed = TRUE
+  )
+
+  for (phrase in c(
+    "防数据泄漏机器学习项目",
+    "从未参与模型开发的人员",
+    "官方未见参与者测试集",
+    "随机行基线",
+    "防泄漏评估",
+    "稳定图片"
+  )) {
+    expect_false(grepl(phrase, readme, fixed = TRUE), info = phrase)
+  }
+  for (phrase in c(
+    "participant-separated evaluation",
+    "official participant-disjoint test set",
+    "参与者隔离评估",
+    "官方参与者互斥测试集",
+    "对训练阶段未见参与者的泛化能力"
+  )) {
+    expect_match(readme, phrase, fixed = TRUE)
+  }
 })
 
 test_that("README surfaces reproducible visual evidence near the key finding", {
