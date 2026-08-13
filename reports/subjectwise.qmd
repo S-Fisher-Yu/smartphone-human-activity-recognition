@@ -1,0 +1,319 @@
+---
+title: "Human Activity Recognition: Leakage-Aware Evaluation"
+subtitle: "Participant-Disjoint Human Activity Recognition"
+date: last-modified
+---
+
+```{r}
+#| label: setup
+#| include: false
+config_candidates <- c(file.path("R", "config.R"), file.path("..", "R", "config.R"))
+config_path <- config_candidates[file.exists(config_candidates)][[1]]
+sys.source(config_path, envir = globalenv())
+project_root <- discover_project_root(".")
+options(smartphone.har.project_root = project_root)
+r_files <- sort(list.files(
+  file.path(project_root, "R"),
+  pattern = "[.]R$",
+  full.names = TRUE
+))
+invisible(lapply(r_files, sys.source, envir = globalenv()))
+knitr::opts_chunk$set(fig.align = "center")
+
+model_ids <- names(get_model_specs())
+subjectwise_metrics <- utils::read.csv(
+  project_path("artifacts", "results", "subjectwise_metrics.csv"),
+  stringsAsFactors = FALSE
+)
+subjectwise_manifest <- utils::read.csv(
+  project_path("artifacts", "manifests", "subjectwise_run_manifest.csv"),
+  stringsAsFactors = FALSE
+)
+baseline_metrics <- utils::read.csv(
+  project_path("artifacts", "results", "baseline_metrics.csv"),
+  stringsAsFactors = FALSE
+)
+baseline_manifest <- utils::read.csv(
+  project_path("artifacts", "manifests", "baseline_run_manifest.csv"),
+  stringsAsFactors = FALSE
+)
+comparison <- utils::read.csv(
+  project_path("artifacts", "results", "protocol_comparison.csv"),
+  stringsAsFactors = FALSE
+)
+
+validate_report_inputs(
+  subjectwise_metrics,
+  subjectwise_manifest,
+  "subjectwise",
+  model_ids
+)
+validate_report_inputs(
+  baseline_metrics,
+  baseline_manifest,
+  "baseline",
+  model_ids
+)
+expected_comparison <- build_protocol_comparison(
+  baseline_metrics,
+  subjectwise_metrics,
+  baseline_manifest,
+  subjectwise_manifest,
+  model_ids
+)
+if (!identical(names(comparison), names(expected_comparison)) ||
+    !isTRUE(all.equal(
+      comparison,
+      expected_comparison,
+      tolerance = 1e-12,
+      check.attributes = FALSE
+    ))) {
+  stop("Protocol comparison is not current for the completed run pair.")
+}
+
+run_dir <- project_path(
+  "artifacts",
+  "runs",
+  subjectwise_manifest$run_id
+)
+class_balance <- utils::read.csv(
+  file.path(run_dir, "diagnostics", "class_balance.csv"),
+  stringsAsFactors = FALSE
+)
+fold_audit <- utils::read.csv(
+  file.path(run_dir, "diagnostics", "fold_audit.csv"),
+  stringsAsFactors = FALSE
+)
+feature_audits <- do.call(rbind, lapply(model_ids, function(model_id) {
+  utils::read.csv(
+    file.path(
+      run_dir,
+      "features",
+      paste0(model_id, "_fold_feature_counts.csv")
+    ),
+    stringsAsFactors = FALSE
+  )
+}))
+
+if (any(class_balance$run_id != subjectwise_manifest$run_id) ||
+    any(fold_audit$run_id != subjectwise_manifest$run_id) ||
+    any(feature_audits$run_id != subjectwise_manifest$run_id) ||
+    any(fold_audit$subject_overlap != 0)) {
+  stop("Subject-wise report diagnostics failed run or leakage validation.")
+}
+
+ranked <- subjectwise_metrics[
+  order(subjectwise_metrics$test_macro_f1, decreasing = TRUE),
+  ,
+  drop = FALSE
+]
+best_model_id <- ranked$model_id[[1]]
+best_model_label <- ranked$model_label[[1]]
+best_confusion_counts <- utils::read.csv(
+  file.path(run_dir, "confusion", paste0(best_model_id, ".csv")),
+  stringsAsFactors = FALSE
+)
+largest_errors <- best_confusion_counts[
+  best_confusion_counts$truth != best_confusion_counts$prediction,
+  c("truth", "prediction", "n"),
+  drop = FALSE
+]
+largest_errors <- head(
+  largest_errors[order(largest_errors$n, decreasing = TRUE), , drop = FALSE],
+  8L
+)
+```
+
+## Why participant-wise evaluation
+
+The Reconstructed Baseline randomly splits observation windows after combining the
+official UCI partitions. Removing `subject` from the predictor columns does not
+remove participant-level leakage: windows from the same person can still occur
+in training and testing, allowing person-specific movement and sensor patterns
+to appear on both sides.
+
+This evaluation instead asks how the five course-era model families perform on
+people excluded from every development step. It preserves UCI's official
+participant-disjoint holdout and groups participants inside cross-validation.
+
+## Official split integrity
+
+The executed run used `r unique(subjectwise_metrics$train_rows)` training rows
+from `r unique(subjectwise_metrics$train_subjects)` participants and
+`r unique(subjectwise_metrics$test_rows)` final-test rows from
+`r unique(subjectwise_metrics$test_subjects)` different participants. Recorded
+participant overlap is `r unique(subjectwise_metrics$subject_overlap)`.
+
+```{r}
+#| label: official-class-balance
+knitr::kable(
+  class_balance[, c("split", "activity", "n", "proportion")],
+  digits = 4,
+  caption = "Class balance in the preserved official UCI partitions"
+)
+```
+
+## Grouped CV audit
+
+Hyperparameters are selected with five grouped folds inside the official
+training partition. Participants never cross from an analysis subset into its
+assessment subset.
+
+```{r}
+#| label: grouped-fold-audit
+knitr::kable(
+  fold_audit[, c(
+    "fold", "analysis_rows", "assessment_rows", "analysis_subjects",
+    "assessment_subjects", "subject_overlap"
+  )],
+  caption = "Participant-grouped cross-validation boundary audit"
+)
+```
+
+## Fold-contained preprocessing
+
+For every fold, `recipes` learns near-zero-variance and correlation removals
+from analysis rows only. Normalisation for Naive Bayes and KNN, plus the 95%
+variance PCA used by Logistic Regression, is also fitted inside each analysis
+fold. The held-out fold is baked with those fitted values. `subject` has an ID
+role and is checked again after recipe preparation to ensure it is not a model
+predictor.
+
+```{r}
+#| label: fold-feature-counts
+feature_summary <- aggregate(
+  feature_count ~ model_id,
+  data = feature_audits,
+  FUN = function(x) sprintf("%d / %.0f / %d", min(x), median(x), max(x))
+)
+names(feature_summary)[[2]] <- "CV features (min / median / max)"
+feature_summary$model_label <- subjectwise_metrics$model_label[
+  match(feature_summary$model_id, subjectwise_metrics$model_id)
+]
+feature_summary$final_features <- subjectwise_metrics$final_feature_count[
+  match(feature_summary$model_id, subjectwise_metrics$model_id)
+]
+knitr::kable(
+  feature_summary[, c(
+    "model_label", "CV features (min / median / max)", "final_features"
+  )],
+  caption = "Fold-contained and final fitted feature counts"
+)
+```
+
+## Five-model generated results
+
+The model families, candidate grids, seed, tuning metric, and final metrics are
+the same as in the reconstructed baseline. Only the evaluation and
+preprocessing boundaries change.
+
+```{r}
+#| label: subjectwise-results
+result_table <- ranked[, c(
+  "model_label", "selected_hyperparameters", "cv_accuracy",
+  "test_accuracy", "test_kappa", "test_macro_f1"
+)]
+knitr::kable(
+  result_table,
+  digits = 4,
+  caption = "Executed participant-wise results, ranked by Macro-F1"
+)
+```
+
+```{r}
+#| label: subjectwise-model-comparison
+model_figure <- file.path(run_dir, "figures", "model_comparison.png")
+if (!file.exists(model_figure)) stop("Subject-wise model figure is missing.")
+knitr::include_graphics(model_figure, rel_path = FALSE)
+```
+
+## Protocol comparison
+
+Signed differences below are participant-wise minus random-row baseline in
+percentage points. They are calculated from the two executed CSVs after
+manifest and checksum validation.
+
+```{r}
+#| label: protocol-comparison-table
+comparison_table <- comparison[, c(
+  "model_label", "baseline_test_accuracy", "subjectwise_test_accuracy",
+  "accuracy_delta_pp", "baseline_test_macro_f1",
+  "subjectwise_test_macro_f1", "macro_f1_delta_pp"
+)]
+knitr::kable(
+  comparison_table,
+  digits = 4,
+  caption = "Executed protocol comparison"
+)
+```
+
+```{r}
+#| label: protocol-comparison-figure
+protocol_figure <- project_path(
+  "artifacts", "figures", "protocol_comparison.png"
+)
+if (!file.exists(protocol_figure)) stop("Protocol comparison figure is missing.")
+knitr::include_graphics(protocol_figure, rel_path = FALSE)
+```
+
+These deltas are not a controlled estimate of leakage alone because the two
+protocols use different test rows. They combine the effect of a stricter
+participant boundary with the composition and difficulty of the official
+holdout.
+
+## Confusion and error analysis
+
+The highest participant-wise Macro-F1 in this execution is produced by
+`r best_model_label`. Its complete confusion matrix and largest off-diagonal
+counts are generated from the same run.
+
+```{r}
+#| label: best-subjectwise-confusion
+best_confusion_figure <- file.path(
+  run_dir,
+  "figures",
+  paste0("confusion_", best_model_id, ".png")
+)
+if (!file.exists(best_confusion_figure)) stop("Best-model confusion figure is missing.")
+knitr::include_graphics(best_confusion_figure, rel_path = FALSE)
+```
+
+```{r}
+#| label: largest-errors
+knitr::kable(
+  largest_errors,
+  caption = "Largest off-diagonal confusion counts for the top-ranked model"
+)
+```
+
+## Interpretation for unseen participants
+
+The official-test metrics are the portfolio's primary evidence for transfer to
+unseen participants under this frozen protocol. The grouped-CV score describes
+model selection inside the 21 training participants; the official-test score
+describes one final evaluation on 9 different participants. Neither should be
+treated as a population guarantee or as production validation.
+
+## Limitations and reproducibility
+
+The sample contains only 30 participants, grouped folds are unequal, sensor
+windows are correlated within recordings, and the candidate grids intentionally
+retain a bounded five-model scope. The official holdout is evaluated once per
+completed pipeline run, but repeated research use of the same public test set
+can still create analyst-level adaptation risk. This executable report records
+the detailed implementation; project-level scope and reproduction instructions
+are in `README.md`.
+
+Run ID: `r subjectwise_manifest$run_id`
+
+Baseline run ID: `r baseline_manifest$run_id`
+
+Archive SHA-256: `r subjectwise_manifest$data_sha256`
+
+R: `r subjectwise_manifest$r_version`; caret:
+`r subjectwise_manifest$caret_version`.
+
+```{r}
+#| label: session-info
+sessionInfo()
+```

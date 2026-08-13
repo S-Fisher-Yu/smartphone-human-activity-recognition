@@ -1,0 +1,6 @@
+"run_id","protocol","model_id","fold","feature_count"
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","knn","Fold01",214
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","knn","Fold02",216
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","knn","Fold03",216
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","knn","Fold04",216
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","knn","Fold05",216

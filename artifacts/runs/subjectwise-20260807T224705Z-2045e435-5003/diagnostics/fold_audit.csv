@@ -1,0 +1,6 @@
+"run_id","protocol","fold","analysis_rows","assessment_rows","analysis_subjects","assessment_subjects","subject_overlap"
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","Fold01",6641,711,19,2,0
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","Fold02",6227,1125,18,3,0
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","Fold03",6317,1035,18,3,0
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","Fold04",4898,2454,14,7,0
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","Fold05",5325,2027,15,6,0

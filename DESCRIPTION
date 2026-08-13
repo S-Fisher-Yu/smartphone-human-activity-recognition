@@ -1,0 +1,26 @@
+Package: SmartphoneActivityRecognition
+Type: Project
+Title: Smartphone Human Activity Recognition with Leakage-Aware Evaluation
+Version: 0.0.0.9000
+Authors@R: person("S.", "Fisher", email = "269391018+S-Fisher-Yu@users.noreply.github.com", role = c("aut", "cre"))
+Description: Compares a five-model random-row baseline with
+    participant-disjoint, leakage-aware evaluation using the UCI Human Activity
+    Recognition Using Smartphones dataset.
+License: file LICENSE
+Encoding: UTF-8
+Imports:
+    caret,
+    class,
+    digest,
+    dplyr,
+    ggplot2,
+    knitr,
+    naivebayes,
+    nnet,
+    randomForest,
+    recipes,
+    renv,
+    rmarkdown,
+    rpart,
+    testthat,
+    tibble

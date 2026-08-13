@@ -1,0 +1,13 @@
+"protocol","resample","analysis_rows","assessment_rows","analysis_subjects","assessment_subjects","participant_overlap"
+"baseline","external",7212,3087,30,30,30
+"subjectwise","external",7352,2947,21,9,0
+"baseline","Fold01",5770,1442,30,30,30
+"baseline","Fold02",5770,1442,30,30,30
+"baseline","Fold03",5768,1444,30,30,30
+"baseline","Fold04",5771,1441,30,30,30
+"baseline","Fold05",5769,1443,30,30,30
+"subjectwise","Fold01",6641,711,19,2,0
+"subjectwise","Fold02",6227,1125,18,3,0
+"subjectwise","Fold03",6317,1035,18,3,0
+"subjectwise","Fold04",4898,2454,14,7,0
+"subjectwise","Fold05",5325,2027,15,6,0

@@ -1,0 +1,237 @@
+---
+title: "Human Activity Recognition: Reconstructed Baseline"
+subtitle: "Human Activity Recognition with Smartphone Sensors"
+date: last-modified
+---
+
+```{r}
+#| label: setup
+#| include: false
+config_candidates <- c(file.path("R", "config.R"), file.path("..", "R", "config.R"))
+config_path <- config_candidates[file.exists(config_candidates)][[1]]
+sys.source(config_path, envir = globalenv())
+project_root <- discover_project_root(".")
+options(smartphone.har.project_root = project_root)
+r_files <- sort(list.files(
+  file.path(project_root, "R"),
+  pattern = "[.]R$",
+  full.names = TRUE
+))
+invisible(lapply(r_files, sys.source, envir = globalenv()))
+knitr::opts_chunk$set(fig.align = "center")
+
+metrics <- utils::read.csv(
+  project_path("artifacts", "results", "baseline_metrics.csv"),
+  stringsAsFactors = FALSE
+)
+manifest <- utils::read.csv(
+  project_path("artifacts", "manifests", "baseline_run_manifest.csv"),
+  stringsAsFactors = FALSE
+)
+validate_report_inputs(
+  metrics,
+  manifest,
+  "baseline",
+  names(get_model_specs())
+)
+
+run_dir <- project_path("artifacts", "runs", manifest$run_id)
+class_balance <- utils::read.csv(
+  file.path(run_dir, "diagnostics", "class_balance.csv"),
+  stringsAsFactors = FALSE
+)
+fold_audit <- utils::read.csv(
+  file.path(run_dir, "diagnostics", "fold_audit.csv"),
+  stringsAsFactors = FALSE
+)
+feature_selection <- utils::read.csv(
+  file.path(run_dir, "features", "feature_selection.csv"),
+  stringsAsFactors = FALSE
+)
+
+if (any(class_balance$run_id != manifest$run_id) ||
+    any(fold_audit$run_id != manifest$run_id) ||
+    any(feature_selection$run_id != manifest$run_id)) {
+  stop("Baseline report diagnostics contain a different run ID.")
+}
+
+reference <- data.frame(
+  model_id = c(
+    "naive_bayes", "logistic_regression", "knn", "decision_tree",
+    "random_forest"
+  ),
+  reference_parameters = c(
+    "usekernel=TRUE; adjust=0.5", "decay=0.5", "k=11",
+    "cp=0.0005", "mtry=25; ntree=50"
+  ),
+  reference_cv_accuracy = c(0.812, 0.960, 0.937, 0.921, 0.972),
+  reference_test_accuracy = c(0.832, 0.965, 0.942, 0.926, 0.975),
+  reference_test_kappa = c(0.798, 0.958, 0.931, 0.912, 0.970),
+  reference_test_macro_f1 = c(0.830, 0.966, 0.944, 0.923, 0.975),
+  stringsAsFactors = FALSE
+)
+reconciliation <- merge(metrics, reference, by = "model_id", sort = FALSE)
+reconciliation$accuracy_delta_pp <- 100 * (
+  reconciliation$test_accuracy - reconciliation$reference_test_accuracy
+)
+reconciliation$macro_f1_delta_pp <- 100 * (
+  reconciliation$test_macro_f1 - reconciliation$reference_test_macro_f1
+)
+reconciliation <- reconciliation[order(
+  reconciliation$test_macro_f1,
+  decreasing = TRUE
+), ]
+```
+
+## Problem and data
+
+This project classifies six physical activities from 561 engineered
+accelerometer and gyroscope features. It uses the official UCI Human Activity
+Recognition Using Smartphones archive: 10,299 windows from 30 volunteers.
+The archive checksum for this run is
+`r substr(manifest$data_sha256, 1, 16)`... and the full value is recorded in the
+manifest.
+
+No raw participant data are committed. `scripts/download_data.R` downloads,
+validates, and extracts the official archive into Git-ignored directories.
+
+## Reconstructed baseline protocol
+
+The baseline intentionally reconstructs the original evaluation protocol before
+improving it:
+
+1. concatenate official train rows followed by official test rows;
+2. drop participant ID from predictors;
+3. create one Activity-stratified random 70/30 row split with seed 5003;
+4. select predictors on the random training rows only using `nearZeroVar()` and
+   `findCorrelation(cutoff = 0.90)`;
+5. reuse one stratified 5-fold row-CV scheme for all five models;
+6. tune by CV Accuracy and evaluate once on the random test rows.
+
+This split is a historical baseline, not the recommended deployment estimate.
+All 30 participants appear in both partitions, so participant-specific signal
+can make performance optimistic.
+
+## Split and feature evidence
+
+```{r}
+#| label: class-balance
+knitr::kable(
+  class_balance[, c("split", "activity", "n", "proportion")],
+  digits = 4,
+  caption = "Class balance from the executed random split"
+)
+```
+
+```{r}
+#| label: fold-audit
+knitr::kable(
+  fold_audit[, c(
+    "fold", "analysis_rows", "assessment_rows", "analysis_subjects",
+    "assessment_subjects", "subject_overlap"
+  )],
+  caption = "Shared five-fold row-CV audit"
+)
+```
+
+The executed filter retained `r manifest$final_feature_count` of 561 predictors:
+`r manifest$near_zero_variance_count` NZV removals and
+`r manifest$high_correlation_count` correlation removals. The historical report
+records 216 retained predictors. The course-era merged CSV and package session
+are unavailable; both current caret correlation modes retain 214 on the frozen
+current split, so the two-feature difference remains documented source or
+environment drift.
+
+## Models and tuning
+
+```{r}
+#| label: selected-model-settings
+settings <- metrics[, c(
+  "model_label", "selected_hyperparameters", "cv_accuracy"
+)]
+settings <- settings[order(settings$cv_accuracy, decreasing = TRUE), ]
+knitr::kable(settings, digits = 4, caption = "Current selected settings")
+```
+
+The model families and grids remain limited to the original five: Naive
+Bayes, multinomial Logistic Regression with 95% PCA variance, KNN, a Decision
+Tree, and a 50-tree Random Forest. No XGBoost or neural-network model is added.
+
+## Current generated results
+
+```{r}
+#| label: baseline-results
+current_results <- reconciliation[, c(
+  "model_label", "selected_hyperparameters", "cv_accuracy",
+  "test_accuracy", "test_kappa", "test_macro_f1"
+)]
+knitr::kable(
+  current_results,
+  digits = 4,
+  caption = "Executed baseline results, ranked by Macro-F1"
+)
+```
+
+```{r}
+#| label: comparison-figure
+comparison_figure <- file.path(run_dir, "figures", "model_comparison.png")
+if (!file.exists(comparison_figure)) stop("Model comparison figure is missing.")
+knitr::include_graphics(comparison_figure, rel_path = FALSE)
+```
+
+## Historical-reference reconciliation
+
+Historical values below are labelled references from the original report, not
+new output. Deltas are current minus reference in percentage points.
+
+```{r}
+#| label: reconciliation
+reconciliation_table <- reconciliation[, c(
+  "model_label", "reference_parameters", "selected_hyperparameters",
+  "reference_test_accuracy", "test_accuracy", "accuracy_delta_pp",
+  "reference_test_macro_f1", "test_macro_f1", "macro_f1_delta_pp"
+)]
+knitr::kable(
+  reconciliation_table,
+  digits = 4,
+  caption = "Current execution versus historical rounded references"
+)
+```
+
+```{r}
+#| label: best-confusion
+best_model_id <- reconciliation$model_id[[1]]
+best_confusion <- file.path(
+  run_dir,
+  "figures",
+  paste0("confusion_", best_model_id, ".png")
+)
+if (!file.exists(best_confusion)) stop("Best-model confusion figure is missing.")
+knitr::include_graphics(best_confusion, rel_path = FALSE)
+```
+
+Any ranking change, feature-count difference, or absolute metric delta of at
+least 0.5 percentage points is investigated in the narrative. It is never
+corrected by replacing generated output with a historical value.
+
+## Limitation and next evaluation
+
+Random row splitting and row-wise CV mix every participant across training and
+assessment data. The next report keeps UCI's participant-disjoint external test
+set and performs grouped CV inside the official training participants. Feature
+selection, scaling, PCA, and tuning are then estimated inside each analysis
+fold, without using held-out participants.
+
+## Execution environment
+
+Run ID: `r manifest$run_id`
+
+R: `r manifest$r_version`; caret: `r manifest$caret_version`.
+Some installed Windows binary packages report that they were built under R
+4.5.3 while the locked runtime is R 4.5.1. Those warnings are retained rather
+than suppressed.
+
+```{r}
+#| label: session-info
+sessionInfo()
+```

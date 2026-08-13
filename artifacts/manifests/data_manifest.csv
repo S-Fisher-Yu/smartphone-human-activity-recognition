@@ -1,0 +1,2 @@
+"dataset_page","source_url","doi","retrieved_at_utc","bytes","sha256","train_rows","test_rows","total_rows","predictors","train_participants","test_participants","participant_overlap"
+"https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones","https://archive.ics.uci.edu/ml/machine-learning-databases/00240/UCI%20HAR%20Dataset.zip","10.24432/C54S4K","2026-08-07 19:09:34 UTC",60999314,"2045e435c955214b38145fb5fa00776c72814f01b203fec405152dac7d5bfeb0",7352,2947,10299,561,21,9,0

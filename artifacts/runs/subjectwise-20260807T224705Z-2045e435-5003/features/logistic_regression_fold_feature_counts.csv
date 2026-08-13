@@ -1,0 +1,6 @@
+"run_id","protocol","model_id","fold","feature_count"
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","logistic_regression","Fold01",118
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","logistic_regression","Fold02",118
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","logistic_regression","Fold03",117
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","logistic_regression","Fold04",116
+"subjectwise-20260807T224705Z-2045e435-5003","subjectwise","logistic_regression","Fold05",118
