@@ -16,3 +16,4 @@ artifacts/tmp/
 
 /.quarto/
 reports/.quarto/
+/.worktrees/
