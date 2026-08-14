@@ -571,3 +571,60 @@ test_that("README surfaces reproducible visual evidence in results and interpret
     expect_true(file.exists(project_path(figure)))
   }
 })
+
+readme_section <- function(text, heading, next_heading) {
+  start <- regexpr(heading, text, fixed = TRUE)[[1]]
+  expect_true(start > 0, info = heading)
+  remainder <- substr(text, start, nchar(text))
+  end <- regexpr(next_heading, remainder, fixed = TRUE)[[1]]
+  expect_true(end > 0, info = next_heading)
+  substr(remainder, 1L, end - 1L)
+}
+
+test_that("README assigns methodology, results, and use content to matching bilingual sections", {
+  readme <- paste(
+    readLines(project_path("README.md"), warn = FALSE, encoding = "UTF-8"),
+    collapse = "\n"
+  )
+  english_anchor <- regexpr('<a id="english"></a>', readme, fixed = TRUE)[[1]]
+  chinese_anchor <- regexpr('<a id="中文"></a>', readme, fixed = TRUE)[[1]]
+  english <- substr(readme, english_anchor, chinese_anchor - 1L)
+  chinese <- substr(readme, chinese_anchor, nchar(readme))
+
+  english_methodology <- readme_section(
+    english, "## Methodology", "## Results and Interpretation"
+  )
+  english_results <- readme_section(
+    english, "## Results and Interpretation", "## Use, Reproduce, and Verify"
+  )
+  english_use <- readme_section(
+    english, "## Use, Reproduce, and Verify", "## Limitations"
+  )
+  chinese_methodology <- readme_section(
+    chinese, "## 方法设计", "## 结果与解读"
+  )
+  chinese_results <- readme_section(
+    chinese, "## 结果与解读", "## 使用、复现与验证"
+  )
+  chinese_use <- readme_section(
+    chinese, "## 使用、复现与验证", "## 局限性"
+  )
+
+  for (methodology in list(english_methodology, chinese_methodology)) {
+    expect_match(methodology, "TUNING", fixed = TRUE)
+    expect_false(grepl("subjectwise_random_forest_confusion.png", methodology, fixed = TRUE))
+    expect_false(grepl("artifacts/reports/baseline.html", methodology, fixed = TRUE))
+  }
+  for (results in list(english_results, chinese_results)) {
+    expect_match(results, "subjectwise_random_forest_confusion.png", fixed = TRUE)
+    expect_match(results, "pca_activity_projection.png", fixed = TRUE)
+    expect_false(grepl("TUNING", results, fixed = TRUE))
+    expect_false(grepl("artifacts/reports/baseline.html", results, fixed = TRUE))
+  }
+  for (use in list(english_use, chinese_use)) {
+    expect_match(use, "artifacts/reports/baseline.html", fixed = TRUE)
+    expect_match(use, "Rscript scripts/run_all.R", fixed = TRUE)
+    expect_false(grepl("TUNING", use, fixed = TRUE))
+    expect_false(grepl("subjectwise_random_forest_confusion.png", use, fixed = TRUE))
+  }
+})

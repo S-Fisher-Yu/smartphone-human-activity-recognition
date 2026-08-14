@@ -56,16 +56,6 @@ This repository reconstructs and extends the methodology of earlier collaborativ
 
 ## Methodology
 
-The Random Forest confusion matrix comes from the same participant-separated run as the headline metrics. Most predictions lie on the diagonal. The largest remaining errors occur between related movements and between sitting and standing.
-
-![Random Forest confusion matrix on the official participant-disjoint test set](artifacts/figures/subjectwise_random_forest_confusion.png)
-
-The principal component analysis (PCA) view centres and scales all 561 engineered predictors, then projects all 10,299 windows onto two components. PC1 and PC2 explain 50.7% and 6.2% of predictor variance. The figure shows activity structure and overlap for exploration only; it does not inform model selection or performance estimates.
-
-![PCA projection of all public UCI HAR windows by activity](artifacts/figures/pca_activity_projection.png)
-
-After the validated UCI data are available locally, `Rscript scripts/update_portfolio_figures.R` regenerates both publication figures without retraining the models.
-
 ### Evaluation protocol
 
 The two designs keep the model families and metrics fixed while changing how data are separated:
@@ -115,6 +105,20 @@ The selected configurations are checked against the complete tuning records for 
 
 ### Figures and error analysis
 
+The Random Forest confusion matrix comes from the same participant-separated run as the headline metrics. Most predictions lie on the diagonal. The largest remaining errors occur between related movements and between sitting and standing.
+
+![Random Forest confusion matrix on the official participant-disjoint test set](artifacts/figures/subjectwise_random_forest_confusion.png)
+
+The principal component analysis (PCA) view centres and scales all 561 engineered predictors, then projects all 10,299 windows onto two components. PC1 and PC2 explain 50.7% and 6.2% of predictor variance. The figure shows activity structure and overlap for exploration only; it does not inform model selection or performance estimates.
+
+![PCA projection of all public UCI HAR windows by activity](artifacts/figures/pca_activity_projection.png)
+
+After the validated UCI data are available locally, `Rscript scripts/update_portfolio_figures.R` regenerates both publication figures without retraining the models.
+
+## Use, Reproduce, and Verify
+
+### Repository guide
+
 Start with the reports, then inspect the supporting outputs and source code:
 
 - [Sample-level random-split report](artifacts/reports/baseline.html): executable reconstruction of the five-model reference design.
@@ -127,9 +131,7 @@ Start with the reports, then inspect the supporting outputs and source code:
 
 Published results are refreshed only after a run produces every expected metric, tuning table, confusion count, boundary audit, figure, and completion record. The English and Chinese results and tuning sections come from the same validated outputs.
 
-## Use, Reproduce, and Verify
-
-### Repository guide
+### Environment and commands
 
 Prerequisites are R 4.5.1 and Quarto. The committed `renv.lock` records the R package environment. Analysis scripts do not install packages automatically.
 
@@ -155,8 +157,6 @@ Rscript scripts/update_portfolio_figures.R
 ```
 
 See [data/README.md](data/README.md) for the pinned source, validation checks, attribution requirements, and ignored local-data layout.
-
-### Commands
 
 ## Limitations
 
@@ -252,15 +252,13 @@ Random Forest 在官方参与者互斥测试集上表现最佳，Accuracy 为 0.
 
 Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估。大多数预测位于对角线，主要错误出现在相近的动作类别之间，以及坐下（sitting）与站立（standing）之间。
 
-![Random Forest 在官方参与者互斥测试集上的混淆矩阵](artifacts/figures/subjectwise_random_forest_confusion.png)
 
 主成分分析（PCA）图先对 561 个经特征工程得到的公开预测变量进行中心化和标准化，再将全部 10,299 个窗口投影到两个主成分。PC1 和 PC2 分别解释 50.7% 和 6.2% 的特征方差。该图只用于观察活动类别的结构和重叠，不参与模型选择或性能评估。
 
-![按活动着色的公开 UCI HAR 窗口 PCA 投影](artifacts/figures/pca_activity_projection.png)
 
 本地准备好经过验证的 UCI 数据后，运行 `Rscript scripts/update_portfolio_figures.R` 即可重新生成两张展示图，无需重新训练模型。
 
-## 结果与解读
+### 评估与调优
 
 ### 评估方案
 
@@ -307,9 +305,15 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 
 <!-- TUNING_ZH_END -->
 
-## 使用、复现与验证
+## 结果与解读
 
 ### 图表与误差分析
+
+![Random Forest 在官方参与者互斥测试集上的混淆矩阵](artifacts/figures/subjectwise_random_forest_confusion.png)
+
+![按活动着色的公开 UCI HAR 窗口 PCA 投影](artifacts/figures/pca_activity_projection.png)
+
+## 使用、复现与验证
 
 建议先阅读报告，再查看对应的结果文件和源代码：
 
