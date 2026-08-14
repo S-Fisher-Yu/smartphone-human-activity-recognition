@@ -140,7 +140,7 @@ Use this table to choose the smallest path that answers the question. To inspect
 | Path | What it does | Training cost |
 | --- | --- | --- |
 | Review committed evidence | Opens the committed CSV, PNG, and HTML outputs from [Results and Interpretation](#results-and-interpretation). | None |
-| Run fast checks | Restores packages if needed and runs tests without fitting models. | Low |
+| Run fast checks | Restores packages if needed and runs tests. It does not start the high-cost five-model experiment entry points or update committed artifacts, but it does run lightweight KNN fits on synthetic test data. | Low |
 | Reproduce the core experiments | Runs both evaluation protocols, refreshes figures, and renders reports. | High |
 | Run the complete workflow | Runs the complete core analysis workflow; refresh stable publication figures separately afterwards. | About 90 minutes on the verified workstation; hardware dependent |
 
@@ -168,13 +168,13 @@ Rscript -e "renv::restore()"
 
 `renv::restore()` restores the package library recorded by `renv.lock`; it does not train a model and has no committed result artifact of its own. It is normally a one-off or environment-repair step; its cost depends on which packages are already cached.
 
-Then verify the implementation without model fitting:
+Then run the fast tests. They do not start the high-cost five-model experiment entry points or update committed artifacts, but they do perform lightweight KNN fits on synthetic test data:
 
 ```powershell
 Rscript tests/testthat.R
 ```
 
-This invokes the project test runner. It does not train models or regenerate metrics, figures, reports, or run artifacts. A passing test summary verifies contracts for splits, models, outputs, privacy, and orchestration; it is not evidence that a fresh experiment has been run.
+This invokes the project test runner. It does not start the high-cost five-model experiment entry points or regenerate committed metrics, figures, reports, or run artifacts. It does perform lightweight KNN fits on synthetic test data. A passing test summary verifies contracts for splits, models, outputs, privacy, and orchestration; it is not evidence that a fresh experiment has been run.
 
 ### Reproduce the Core Experiments
 
@@ -395,7 +395,7 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 | 路径 | 作用 | 训练成本 |
 | --- | --- | --- |
 | 查看已提交证据 | 从[结果与解读](#结果与解读)打开已提交的 CSV、PNG 和 HTML 输出。 | 无 |
-| 运行快速检查 | 需要时恢复 R 包，并运行不拟合模型的测试。 | 低 |
+| 运行快速检查 | 需要时恢复 R 包并运行测试。它不会启动五模型高成本实验入口，也不会更新已提交产物；但会对合成测试数据执行轻量 KNN 拟合。 | 低 |
 | 复现核心实验 | 运行两种评估方案、刷新图表并渲染报告。 | 高 |
 | 运行完整流程 | 执行完整核心分析流程；稳定发布图需要随后单独刷新。 | 在已验证工作站上约 90 分钟；取决于硬件 |
 
@@ -421,13 +421,13 @@ Rscript -e "renv::restore()"
 
 `renv::restore()` 会恢复 `renv.lock` 锁定的包库；它不会训练模型，也不产生独立的已提交结果产物。通常只需在首次配置或修复环境时执行，成本取决于本地缓存中已有的包。
 
-随后在不拟合模型的情况下验证实现：
+随后运行快速测试。它们不会启动五模型高成本实验入口，也不会更新已提交产物；但会对合成测试数据执行轻量 KNN 拟合：
 
 ```powershell
 Rscript tests/testthat.R
 ```
 
-该命令调用项目测试运行器。它不会训练模型，也不会重新生成指标、图表、报告或运行产物。通过的测试摘要验证划分、模型、输出、隐私和编排契约；它不表示刚刚完成了一次新实验。
+该命令调用项目测试运行器。它不会启动五模型高成本实验入口，也不会重新生成已提交的指标、图表、报告或运行产物；但会对合成测试数据执行轻量 KNN 拟合。通过的测试摘要验证划分、模型、输出、隐私和编排契约；它不表示刚刚完成了一次新实验。
 
 ### 复现核心实验
 

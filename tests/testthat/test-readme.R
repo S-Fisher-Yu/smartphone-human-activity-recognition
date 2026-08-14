@@ -25,13 +25,21 @@ test_that("README connects Windows commands to public evidence", {
     "| Run the complete workflow | Runs the complete core analysis workflow; refresh stable publication figures separately afterwards. |",
     "| 运行完整流程 | 执行完整核心分析流程；稳定发布图需要随后单独刷新。 |"
   )
+  required_fast_check_contracts <- c(
+    "It does not start the high-cost five-model experiment entry points or update committed artifacts, but it does run lightweight KNN fits on synthetic test data.",
+    "它不会启动五模型高成本实验入口，也不会更新已提交产物；但会对合成测试数据执行轻量 KNN 拟合。"
+  )
   for (value in c(
     required_commands,
     required_evidence,
-    required_workflow_limits
+    required_workflow_limits,
+    required_fast_check_contracts
   )) {
     expect_match(readme, value, fixed = TRUE)
   }
+  expect_false(grepl("runs tests without fitting models", readme, fixed = TRUE))
+  expect_false(grepl("运行不拟合模型的测试", readme, fixed = TRUE))
+  expect_false(grepl("在不拟合模型的情况下验证实现", readme, fixed = TRUE))
 })
 
 readme_environment <- new.env(parent = globalenv())
