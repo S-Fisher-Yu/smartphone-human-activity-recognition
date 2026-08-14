@@ -135,36 +135,106 @@ The principal component analysis (PCA) view centres and scales all 561 engineere
 
 ### Choose a Reproduction Path
 
-To regenerate the complete analytical reports, follow the workflow below. The completed report evidence is linked from [Results and Interpretation](#results-and-interpretation).
+Use this table to choose the smallest path that answers the question. To inspect committed findings without rerunning anything, start in [Results and Interpretation](#results-and-interpretation), which links the two completed HTML reports directly.
+
+| Path | What it does | Training cost |
+| --- | --- | --- |
+| Review committed evidence | Opens the committed CSV, PNG, and HTML outputs from [Results and Interpretation](#results-and-interpretation). | None |
+| Run fast checks | Restores packages if needed and runs tests without fitting models. | Low |
+| Reproduce the core experiments | Runs both evaluation protocols, refreshes figures, and renders reports. | High |
+| Run the complete workflow | Downloads the public data when absent and performs every validated stage. | About 90 minutes on the verified workstation; hardware dependent |
 
 ### Environment and Repository Map
 
-Prerequisites are R 4.5.1 and Quarto. The committed `renv.lock` records the R package environment; analysis scripts do not install packages automatically. [`R/`](R/) contains data contracts, splitting, preprocessing, model fitting, metrics, validation, reporting, and figure modules; [`scripts/`](scripts/) contains the workflow runners and publication generators; [`reports/`](reports/) contains the Quarto sources; and [`tests/testthat/`](tests/testthat/) contains the verification suite.
+Prerequisites are R 4.5.1 and Quarto. The committed `renv.lock` records the R package environment, and no analysis script installs a missing package automatically. The approximately 58 MB UCI archive and the approximately 90-minute full-run duration are observed values from the verified workstation, not guarantees for another machine or network.
 
-### Run and Check the Workflow
+| Path | Purpose |
+| --- | --- |
+| `R/` | Tested data, split, preprocessing, model, metric, reporting, and artifact logic. |
+| `scripts/` | Download, experiment, figure, README, report, and orchestration entry points. |
+| `reports/` | Quarto sources for the two analytical reports. |
+| `artifacts/results/` | Stable metrics and protocol comparison tables. |
+| `artifacts/figures/` | Portfolio figures referenced by the README. |
+| `artifacts/runs/` | Run-specific tuning, confusion, diagnostics, and manifests. |
+| `tests/testthat/` | Split-integrity, model, output, privacy, and orchestration tests. |
+
+### Run Fast Checks
 
 From the repository root:
 
 ```powershell
 Rscript -e "renv::restore()"
-Rscript scripts/run_all.R --download-data --render
 ```
 
-The second command checks dependencies, runs tests, downloads the approximately 58 MB official archive only when validated local data are absent, validates the data, executes both five-model evaluations, refreshes publication outputs, regenerates the bilingual README, renders both reports, and records session information. The complete run took about 90 minutes on the verified workstation; runtime depends on hardware.
+`renv::restore()` restores the package library recorded by `renv.lock`; it does not train a model and has no committed result artifact of its own. It is normally a one-off or environment-repair step; its cost depends on which packages are already cached.
 
-Run tests without model retraining:
+Then verify the implementation without model fitting:
 
 ```powershell
 Rscript tests/testthat.R
 ```
 
-Regenerate only the publication figures after validated local data are available:
+This invokes the project test runner. It does not train models or regenerate metrics, figures, reports, or run artifacts. A passing test summary verifies contracts for splits, models, outputs, privacy, and orchestration; it is not evidence that a fresh experiment has been run.
+
+### Reproduce the Core Experiments
+
+With validated local data available, run the sample-level protocol first:
+
+```powershell
+Rscript scripts/run_baseline.R --models=all
+```
+
+This entry point fits and tunes all five registered models using the sample-level random-split protocol, so it is a high-cost training step. On success it writes `artifacts/results/baseline_metrics.csv`, `artifacts/manifests/baseline_run_manifest.csv`, and a run-specific directory under `artifacts/runs/`; these support the sample-level metric rows and their tuning audit.
+
+Then run the participant-separated protocol:
+
+```powershell
+Rscript scripts/run_subjectwise.R --models=all
+```
+
+This is the second high-cost training step. It fits the same five model families while preserving participant separation, then writes `artifacts/results/subjectwise_metrics.csv`, refreshes `artifacts/results/protocol_comparison.csv` and `artifacts/figures/protocol_comparison.png`, and records its tuning, confusion, diagnostics, and manifest files under `artifacts/runs/`. These outputs support the participant-separated results and the descriptive protocol comparison in [Results and Interpretation](#results-and-interpretation).
+
+After the participant-separated run has completed, refresh the stable publication figures:
 
 ```powershell
 Rscript scripts/update_portfolio_figures.R
 ```
 
-See [data/README.md](data/README.md) for the pinned source, validation checks, attribution requirements, and ignored local-data layout. Published results are refreshed only after a run produces every expected metric, tuning table, confusion count, boundary audit, figure, and completion record. The English and Chinese results and tuning sections come from the same validated outputs.
+This script does not fit models. It validates local data and the completed participant-separated manifest, then refreshes the stable PCA and Random Forest confusion figures. The PCA figure is exploratory only; the confusion matrix locates the class-level errors described in [Results and Interpretation](#results-and-interpretation).
+
+Finally render the two analytical reports:
+
+```powershell
+Rscript scripts/render_reports.R --report=all
+```
+
+This Quarto entry point does not fit models. It renders the two completed HTML reports linked directly from [Results and Interpretation](#results-and-interpretation).
+
+### Run the Complete Workflow
+
+```powershell
+Rscript scripts/run_all.R --download-data --render
+```
+
+This high-cost orchestration command checks dependencies, runs tests, downloads the public data only when it is absent, validates the data, runs both model protocols, validates their stable artifacts, renders reports, regenerates the bilingual README, and records session information in its fixed order. It does not install missing packages automatically. `--download-data` permits retrieval of the approximately 58 MB official archive; `--render` requests the report-rendering stage. Its verified-workstation runtime was about 90 minutes and remains hardware- and network-dependent. Run `scripts/update_portfolio_figures.R` afterwards when the stable PCA and copied confusion figures also need to be refreshed.
+
+### Verify Outputs Against Conclusions
+
+Successful reproduction should leave two protocol metric CSVs, tuning CSVs, three publication figures, and two HTML reports. Check the following locations, then interpret them through [Results and Interpretation](#results-and-interpretation):
+
+| Evidence location | What a successful run establishes | Conclusion it supports |
+| --- | --- | --- |
+| `artifacts/results/baseline_metrics.csv` | Metrics for the completed sample-level protocol. | Sample-level Accuracy and Macro-F1 rows. |
+| `artifacts/results/subjectwise_metrics.csv` | Metrics for the completed participant-separated protocol. | Generalisation to official unseen participants. |
+| `artifacts/results/protocol_comparison.csv` | Row-aligned differences between the two protocol metric tables. | Differences are descriptive, not a causal estimate of overlap. |
+| `artifacts/runs/<run-id>/tuning/*.csv` | Complete candidate-grid scores and selected configurations. | Hyperparameters came from training-partition cross-validation. |
+| `artifacts/figures/protocol_comparison.png` | Publication rendering of the protocol comparison. | Visual summary of the metric differences. |
+| Participant-separated Random Forest confusion figure | Confusion matrix copied from the completed participant-separated run. | Class-level errors behind the Random Forest interpretation. |
+| PCA activity-projection figure | PCA projection of all public windows. | Exploratory activity structure only, not model selection. |
+| Completed baseline HTML report | Rendered analysis for the sample-level protocol. | Traceable detail behind its metrics and tuning. |
+| Completed participant-separated HTML report | Rendered analysis for the participant-separated protocol. | Traceable detail behind its metrics and error analysis. |
+
+See [`data/README.md`](data/README.md) for the pinned source, validation checks, attribution requirements, and ignored local-data layout. Published results are refreshed only after a run produces every expected metric, tuning table, confusion count, boundary audit, figure, and completion record. The English and Chinese results and tuning sections come from the same validated outputs.
 
 ## Limitations
 
@@ -177,7 +247,7 @@ See [data/README.md](data/README.md) for the pinned source, validation checks, a
 
 ## Further Documentation
 
-The completed HTML reports, run-level tuning records, comparison table, and [`tests/testthat/`](tests/testthat/) suite provide the traceable detail behind this concise README.
+Read [`data/README.md`](data/README.md) before downloading or attributing the UCI data. Read the completed [sample-level report](artifacts/reports/baseline.html) or [participant-separated report](artifacts/reports/subjectwise.html) for the rendered analysis behind each protocol. Use the [protocol comparison CSV](artifacts/results/protocol_comparison.csv) for row-level metric differences, and browse [`artifacts/runs/`](artifacts/runs/) when auditing run-specific tuning, confusion, diagnostics, or manifests.
 
 ## Data and Licensing
 
@@ -320,36 +390,104 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 
 ### 选择复现路径
 
-如需重新生成完整分析报告，请按下方流程运行。已完成的报告证据链接见[结果与解读](#结果与解读)。
+请按问题选择成本最低的路径。若只需检查已提交的结论而不重新运行，请从[结果与解读](#结果与解读)开始；其中直接链接了两份已完成的 HTML 报告。
+
+| 路径 | 作用 | 训练成本 |
+| --- | --- | --- |
+| 查看已提交证据 | 从[结果与解读](#结果与解读)打开已提交的 CSV、PNG 和 HTML 输出。 | 无 |
+| 运行快速检查 | 需要时恢复 R 包，并运行不拟合模型的测试。 | 低 |
+| 复现核心实验 | 运行两种评估方案、刷新图表并渲染报告。 | 高 |
+| 运行完整流程 | 数据缺失时下载公开数据，并执行每一个已验证阶段。 | 在已验证工作站上约 90 分钟；取决于硬件 |
 
 ### 环境与仓库地图
 
-前提环境为 R 4.5.1 和 Quarto。已提交的 `renv.lock` 记录 R 包环境；分析脚本不会自动安装依赖。[`R/`](R/) 包含数据契约、划分、预处理、模型拟合、指标、验证、报告和作图模块；[`scripts/`](scripts/) 包含流程运行器和发布生成器；[`reports/`](reports/) 包含 Quarto 源文件；[`tests/testthat/`](tests/testthat/) 包含验证套件。
+前提环境为 R 4.5.1 和 Quarto。已提交的 `renv.lock` 记录 R 包环境，分析脚本不会自动安装缺失依赖。约 58 MB 的 UCI 归档和约 90 分钟的完整运行时间均来自已验证工作站的观测值，不保证适用于其他机器或网络。
 
-### 运行与检查流程
+| 路径 | 用途 |
+| --- | --- |
+| `R/` | 经过测试的数据、划分、预处理、模型、指标、报告和产物逻辑。 |
+| `scripts/` | 下载、实验、图表、README、报告和编排入口。 |
+| `reports/` | 两份分析报告的 Quarto 源文件。 |
+| `artifacts/results/` | 稳定指标和方案比较表。 |
+| `artifacts/figures/` | README 引用的作品集图表。 |
+| `artifacts/runs/` | 每次运行的调优、混淆矩阵、诊断和清单。 |
+| `tests/testthat/` | 划分完整性、模型、输出、隐私和编排测试。 |
 
-在仓库根目录执行：
+### 运行快速检查
 
 ```powershell
 Rscript -e "renv::restore()"
-Rscript scripts/run_all.R --download-data --render
 ```
 
-第二条命令会检查依赖、运行测试、仅在本地缺少已验证数据时下载约 58 MB 的官方归档、验证数据、执行两种五模型评估、刷新发布输出、重新生成双语 README、渲染两份报告并记录会话信息。在已验证的工作站上，完整运行约需 90 分钟；实际时间取决于硬件。
+`renv::restore()` 会恢复 `renv.lock` 锁定的包库；它不会训练模型，也不产生独立的已提交结果产物。通常只需在首次配置或修复环境时执行，成本取决于本地缓存中已有的包。
 
-不重新训练模型即可运行测试：
+随后在不拟合模型的情况下验证实现：
 
 ```powershell
 Rscript tests/testthat.R
 ```
 
-在已具备验证过的本地数据后，只重新生成发布图表：
+该命令调用项目测试运行器。它不会训练模型，也不会重新生成指标、图表、报告或运行产物。通过的测试摘要验证划分、模型、输出、隐私和编排契约；它不表示刚刚完成了一次新实验。
+
+### 复现核心实验
+
+在已具备验证过的本地数据后，先运行按样本的方案：
+
+```powershell
+Rscript scripts/run_baseline.R --models=all
+```
+
+该入口以按样本随机划分方案拟合并调优五种已注册模型，属于高成本训练步骤。成功后会写入 `artifacts/results/baseline_metrics.csv`、`artifacts/manifests/baseline_run_manifest.csv` 以及 `artifacts/runs/` 下的运行目录；它们支持按样本指标行和调优审计。
+
+再运行参与者隔离方案：
+
+```powershell
+Rscript scripts/run_subjectwise.R --models=all
+```
+
+这也是高成本训练步骤。它在保持参与者隔离的情况下拟合同样五种模型，并写入 `artifacts/results/subjectwise_metrics.csv`、更新 `artifacts/results/protocol_comparison.csv` 和方案比较图，同时在 `artifacts/runs/` 记录调优、混淆矩阵、诊断和清单。这些输出支持[结果与解读](#结果与解读)中的参与者隔离结果和描述性方案比较。
+
+参与者隔离运行完成后，刷新稳定的发布图表：
 
 ```powershell
 Rscript scripts/update_portfolio_figures.R
 ```
 
-参阅 [data/README.md](data/README.md) 了解固定数据来源、验证检查、署名要求和被忽略的本地数据目录。只有一次运行产生全部预期指标、调优表、混淆计数、边界审计、图表和完成记录后，发布结果才会刷新；英文与中文的结果及调优部分均来自相同的已验证输出。
+该脚本不拟合模型。它验证本地数据和已完成的参与者隔离清单，再刷新稳定的 PCA 图和 Random Forest 混淆矩阵。PCA 图只提供探索性证据；混淆矩阵定位[结果与解读](#结果与解读)中描述的类别错误。
+
+最后渲染两份分析报告：
+
+```powershell
+Rscript scripts/render_reports.R --report=all
+```
+
+该 Quarto 入口不拟合模型。它渲染两份 HTML 分析报告；可从[结果与解读](#结果与解读)直接打开这些报告。
+
+### 运行完整流程
+
+```powershell
+Rscript scripts/run_all.R --download-data --render
+```
+
+该高成本编排命令按固定顺序检查依赖、运行测试、仅在数据缺失时下载公开数据、验证数据、运行两种模型方案、验证稳定产物、渲染报告、重新生成双语 README，并记录会话信息。它不会自动安装缺失包。`--download-data` 允许获取约 58 MB 的官方归档，`--render` 请求报告渲染阶段。在已验证工作站上约需 90 分钟，但仍取决于硬件和网络。若还需刷新稳定 PCA 图和复制后的混淆矩阵，请随后运行 `scripts/update_portfolio_figures.R`。
+
+### 按结论核验输出
+
+一次成功复现应留下两份方案指标 CSV、调优 CSV、三张发布图和两份 HTML 报告。请检查下列位置，再通过[结果与解读](#结果与解读)解释其含义：
+
+| 证据位置 | 成功运行所证明的内容 | 支持的结论 |
+| --- | --- | --- |
+| `artifacts/results/baseline_metrics.csv` | 已完成按样本方案的指标。 | 按样本的 Accuracy 和 Macro-F1 行。 |
+| `artifacts/results/subjectwise_metrics.csv` | 已完成参与者隔离方案的指标。 | 面向官方未见参与者的泛化。 |
+| `artifacts/results/protocol_comparison.csv` | 两份指标表逐行对应的差异。 | 差异具有描述性，而非参与者重叠的因果估计。 |
+| `artifacts/runs/<run-id>/tuning/*.csv` | 完整候选网格分数和所选配置。 | 超参数来自训练划分内的交叉验证。 |
+| 方案比较图 | 方案比较的发布版渲染。 | 指标差异的可视化摘要。 |
+| 参与者隔离 Random Forest 混淆矩阵 | 从完成的参与者隔离运行复制的混淆矩阵。 | Random Forest 解读背后的类别错误。 |
+| PCA 活动投影图 | 所有公开窗口的 PCA 投影。 | 只支持探索性活动结构，不参与模型选择。 |
+| 已完成的按样本 HTML 报告 | 按样本方案的渲染分析。 | 其指标和调优的可追溯细节。 |
+| 已完成的参与者隔离 HTML 报告 | 参与者隔离方案的渲染分析。 | 其指标和错误分析的可追溯细节。 |
+
+参阅 [`data/README.md`](data/README.md) 了解固定数据来源、验证检查、署名要求和被忽略的本地数据目录。只有一次运行产生全部预期指标、调优表、混淆计数、边界审计、图表和完成记录后，发布结果才会刷新；英文与中文的结果及调优部分均来自相同的已验证输出。
 
 ## 局限性
 
@@ -362,7 +500,7 @@ Rscript scripts/update_portfolio_figures.R
 
 ## 扩展文档
 
-完整 HTML 报告、运行级调优记录、比较表和 [`tests/testthat/`](tests/testthat/) 测试套件提供了本 README 背后的可追溯细节。
+下载或署名 UCI 数据前，请先阅读 [`data/README.md`](data/README.md)。需要查看每种方案背后的渲染分析时，阅读[按样本报告](artifacts/reports/baseline.html)或[参与者隔离报告](artifacts/reports/subjectwise.html)。需要逐行比较指标差异时，查看[方案比较 CSV](artifacts/results/protocol_comparison.csv)；需要审计每次运行的调优、混淆矩阵、诊断或清单时，浏览 [`artifacts/runs/`](artifacts/runs/)。
 
 ## 数据与许可
 

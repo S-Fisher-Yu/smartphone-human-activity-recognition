@@ -1,3 +1,31 @@
+test_that("README connects Windows commands to public evidence", {
+  readme <- paste(
+    readLines(project_path("README.md"), warn = FALSE, encoding = "UTF-8"),
+    collapse = "\n"
+  )
+  required_commands <- c(
+    'Rscript -e "renv::restore()"',
+    "Rscript tests/testthat.R",
+    "Rscript scripts/run_baseline.R --models=all",
+    "Rscript scripts/run_subjectwise.R --models=all",
+    "Rscript scripts/update_portfolio_figures.R",
+    "Rscript scripts/render_reports.R --report=all",
+    "Rscript scripts/run_all.R --download-data --render"
+  )
+  required_evidence <- c(
+    "artifacts/results/protocol_comparison.csv",
+    "artifacts/figures/protocol_comparison.png",
+    "artifacts/figures/subjectwise_random_forest_confusion.png",
+    "artifacts/figures/pca_activity_projection.png",
+    "artifacts/reports/baseline.html",
+    "artifacts/reports/subjectwise.html",
+    "artifacts/runs/"
+  )
+  for (value in c(required_commands, required_evidence)) {
+    expect_match(readme, value, fixed = TRUE)
+  }
+})
+
 readme_environment <- new.env(parent = globalenv())
 sys.source(
   project_path("scripts", "update_readme.R"),
