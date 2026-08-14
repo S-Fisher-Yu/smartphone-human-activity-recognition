@@ -441,7 +441,7 @@ build_readme_tuning <- function(
       "|---|---|---:|---|---:|",
       selected_rows,
       "",
-      "Hyperparameters are selected only from cross-validation Accuracy. The final holdout metrics reported in Key Finding do not influence model selection.",
+      "Hyperparameters are selected only from cross-validation Accuracy. The final holdout metrics reported in Key Results do not influence model selection.",
       "",
       paste0(
         "The selected configurations are checked against the complete tuning records for [`",
@@ -477,7 +477,7 @@ build_readme_tuning <- function(
     "|---|---|---:|---|---:|",
     selected_rows,
     "",
-    "超参数只依据交叉验证 Accuracy 选择，核心发现中报告的最终测试集指标不参与模型选择。",
+    "超参数只依据交叉验证 Accuracy 选择，核心成果中报告的最终测试集指标不参与模型选择。",
     "",
     paste0(
       "所选配置已与完整调参记录 [`",

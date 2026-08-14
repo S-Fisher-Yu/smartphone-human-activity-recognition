@@ -371,6 +371,18 @@ test_that("English and Chinese tuning blocks share registry evidence", {
     fixed = TRUE
   )
   expect_match(paste(chinese, collapse = "\n"), "140", fixed = TRUE)
+  expect_match(
+    paste(english, collapse = "\n"),
+    "reported in Key Results",
+    fixed = TRUE
+  )
+  expect_match(
+    paste(chinese, collapse = "\n"),
+    "核心成果中报告的最终测试集指标",
+    fixed = TRUE
+  )
+  expect_false(any(grepl("reported in Key Finding", english, fixed = TRUE)))
+  expect_false(any(grepl("核心发现中报告的最终测试集指标", chinese, fixed = TRUE)))
 })
 
 test_that("README rendering is atomic and removes stale block content", {
@@ -437,14 +449,29 @@ test_that("README rendering is atomic and removes stale block content", {
   expect_false(file.exists(paste0(path, ".part")))
 })
 
-assert_readme_heading_order <- function(text, headings) {
-  positions <- vapply(
-    headings,
-    function(heading) regexpr(heading, text, fixed = TRUE)[[1]],
-    integer(1)
+readme_section <- function(text, heading, next_heading) {
+  start <- regexpr(heading, text, fixed = TRUE)[[1]]
+  expect_true(start > 0, info = heading)
+  remainder <- substr(text, start, nchar(text))
+  end <- regexpr(next_heading, remainder, fixed = TRUE)[[1]]
+  expect_true(end > 0, info = next_heading)
+  substr(remainder, 1L, end - 1L)
+}
+
+readme_h2_headings <- function(text) {
+  lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
+  grep("^## [^#]", lines, value = TRUE)
+}
+
+readme_rationale_models <- function(text, heading, next_heading) {
+  section <- readme_section(text, heading, next_heading)
+  rows <- grep("^\\| [^|]+ \\|", strsplit(section, "\n", fixed = TRUE)[[1]], value = TRUE)
+  models <- vapply(
+    strsplit(rows, "|", fixed = TRUE),
+    function(fields) trimws(fields[[2]]),
+    character(1)
   )
-  expect_true(all(positions > 0), info = paste(headings[positions <= 0], collapse = ", "))
-  expect_true(all(diff(positions) > 0), info = paste(headings, collapse = " -> "))
+  models[!models %in% c("Model", "模型", "---")]
 }
 
 test_that("README follows the approved compact bilingual information architecture", {
@@ -459,7 +486,7 @@ test_that("README follows the approved compact bilingual information architectur
 
   english <- substr(readme, english_anchor, chinese_anchor - 1L)
   chinese <- substr(readme, chinese_anchor, nchar(readme))
-  assert_readme_heading_order(english, c(
+  expected_english_h2 <- c(
     "## Key Results",
     "## Contents",
     "## Project Scope and Data",
@@ -469,8 +496,8 @@ test_that("README follows the approved compact bilingual information architectur
     "## Limitations",
     "## Further Documentation",
     "## Data and Licensing"
-  ))
-  assert_readme_heading_order(chinese, c(
+  )
+  expected_chinese_h2 <- c(
     "## 核心成果",
     "## 目录",
     "## 项目范围与数据",
@@ -480,7 +507,9 @@ test_that("README follows the approved compact bilingual information architectur
     "## 局限性",
     "## 扩展文档",
     "## 数据与许可"
-  ))
+  )
+  expect_identical(readme_h2_headings(english), expected_english_h2)
+  expect_identical(readme_h2_headings(chinese), expected_chinese_h2)
   expect_false(grepl("## Project Background", readme, fixed = TRUE))
   expect_false(grepl("## 项目背景", readme, fixed = TRUE))
   for (obsolete in c(
@@ -499,18 +528,45 @@ test_that("README follows the approved compact bilingual information architectur
   }
 })
 
-test_that("README names exactly the five implemented model families", {
+test_that("bilingual model rationale tables exactly match the model registry", {
   readme <- paste(
     readLines(project_path("README.md"), warn = FALSE, encoding = "UTF-8"),
     collapse = "\n"
   )
-  labels <- unname(vapply(get_model_specs(), `[[`, character(1), "label"))
-  for (label in labels) {
-    expect_match(readme, label, fixed = TRUE)
-  }
-  for (unsupported in c("Support Vector Machine", "Support Vector Machines", "SVM", "支持向量机")) {
-    expect_false(grepl(unsupported, readme, fixed = TRUE), info = unsupported)
-  }
+  english_anchor <- regexpr('<a id="english"></a>', readme, fixed = TRUE)[[1]]
+  chinese_anchor <- regexpr('<a id="中文"></a>', readme, fixed = TRUE)[[1]]
+  english <- substr(readme, english_anchor, chinese_anchor - 1L)
+  chinese <- substr(readme, chinese_anchor, nchar(readme))
+  expected <- unname(vapply(get_model_specs(), `[[`, character(1), "label"))
+
+  expect_identical(
+    readme_rationale_models(
+      english,
+      "### Why These Five Models",
+      "### Evaluation Protocols"
+    ),
+    expected
+  )
+  expect_identical(
+    readme_rationale_models(
+      chinese,
+      "### 为什么比较这五种模型",
+      "### 评估方案"
+    ),
+    expected
+  )
+})
+
+test_that("README tuning language points to the current results headings", {
+  readme <- paste(
+    readLines(project_path("README.md"), warn = FALSE, encoding = "UTF-8"),
+    collapse = "\n"
+  )
+
+  expect_match(readme, "reported in Key Results", fixed = TRUE)
+  expect_match(readme, "核心成果中报告的最终测试集指标", fixed = TRUE)
+  expect_false(grepl("reported in Key Finding", readme, fixed = TRUE))
+  expect_false(grepl("核心发现中报告的最终测试集指标", readme, fixed = TRUE))
 })
 
 test_that("public documentation is consolidated and contribution-neutral", {
@@ -582,15 +638,6 @@ test_that("README surfaces reproducible visual evidence in results and interpret
   }
 })
 
-readme_section <- function(text, heading, next_heading) {
-  start <- regexpr(heading, text, fixed = TRUE)[[1]]
-  expect_true(start > 0, info = heading)
-  remainder <- substr(text, start, nchar(text))
-  end <- regexpr(next_heading, remainder, fixed = TRUE)[[1]]
-  expect_true(end > 0, info = next_heading)
-  substr(remainder, 1L, end - 1L)
-}
-
 test_that("README assigns methodology, results, and use content to matching bilingual sections", {
   readme <- paste(
     readLines(project_path("README.md"), warn = FALSE, encoding = "UTF-8"),
@@ -643,6 +690,15 @@ test_that("README assigns methodology, results, and use content to matching bili
     expect_false(grepl("artifacts/reports/baseline.html", use, fixed = TRUE))
     expect_false(grepl("artifacts/reports/subjectwise.html", use, fixed = TRUE))
     expect_false(grepl("subjectwise_random_forest_confusion.png", use, fixed = TRUE))
+    for (evidence_path in c(
+      "artifacts/manifests/split_audit.csv",
+      "artifacts/manifests/feature_audit.csv",
+      "artifacts/manifests/feature_audit_folds.csv",
+      "artifacts/runs/baseline-20260807T223636Z-2045e435-5003/diagnostics/",
+      "artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/diagnostics/"
+    )) {
+      expect_match(use, evidence_path, fixed = TRUE)
+    }
   }
   expect_match(english_use, "#results-and-interpretation", fixed = TRUE)
   expect_match(chinese_use, "#结果与解读", fixed = TRUE)

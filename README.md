@@ -105,7 +105,7 @@ The registry defines **28 configurations per evaluation design**. With 5-fold cr
 | Decision Tree | cp=0.0005 | 0.918 | cp=0.0005 | 0.866 |
 | Random Forest | mtry=25 | 0.971 | mtry=15 | 0.914 |
 
-Hyperparameters are selected only from cross-validation Accuracy. The final holdout metrics reported in Key Finding do not influence model selection.
+Hyperparameters are selected only from cross-validation Accuracy. The final holdout metrics reported in Key Results do not influence model selection.
 
 The selected configurations are checked against the complete tuning records for [`baseline-20260807T223636Z-2045e435-5003`](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/tuning/) and [`subjectwise-20260807T224705Z-2045e435-5003`](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/tuning/).
 
@@ -227,7 +227,12 @@ Successful reproduction should leave two protocol metric CSVs, tuning CSVs, thre
 | `artifacts/results/baseline_metrics.csv` | Metrics for the completed sample-level protocol. | Sample-level Accuracy and Macro-F1 rows. |
 | `artifacts/results/subjectwise_metrics.csv` | Metrics for the completed participant-separated protocol. | Generalisation to official unseen participants. |
 | `artifacts/results/protocol_comparison.csv` | Row-aligned differences between the two protocol metric tables. | Differences are descriptive, not a causal estimate of overlap. |
+| [Split audit](artifacts/manifests/split_audit.csv) | Participant membership and overlap checks for the protected train, validation, and test boundaries. | The participant-separated protocol preserves the intended split integrity. |
+| [Feature audit](artifacts/manifests/feature_audit.csv) | Protocol-level predictor counts and checks that `subject` is excluded. | Model inputs contain only approved sensor features. |
+| [Fold-level feature audit](artifacts/manifests/feature_audit_folds.csv) | Per-fold feature-selection and preprocessing boundary checks. | Feature decisions are learned within the appropriate training folds. |
 | `artifacts/runs/<run-id>/tuning/*.csv` | Complete candidate-grid scores and selected configurations. | Hyperparameters came from training-partition cross-validation. |
+| [Baseline diagnostics](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/diagnostics/) | Class-balance and fold-audit outputs for the completed sample-level run. | The baseline split and resampling structure are inspectable. |
+| [Participant-separated diagnostics](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/diagnostics/) | Class-balance and grouped fold-audit outputs for the completed participant-separated run. | Participant-grouped resampling is inspectable at run level. |
 | `artifacts/figures/protocol_comparison.png` | Publication rendering of the protocol comparison. | Visual summary of the metric differences. |
 | Participant-separated Random Forest confusion figure | Confusion matrix copied from the completed participant-separated run. | Class-level errors behind the Random Forest interpretation. |
 | PCA activity-projection figure | PCA projection of all public windows. | Exploratory activity structure only, not model selection. |
@@ -360,7 +365,7 @@ The public dataset is provided under [CC BY 4.0](https://creativecommons.org/lic
 | Decision Tree | cp=0.0005 | 0.918 | cp=0.0005 | 0.866 |
 | Random Forest | mtry=25 | 0.971 | mtry=15 | 0.914 |
 
-超参数只依据交叉验证 Accuracy 选择，核心发现中报告的最终测试集指标不参与模型选择。
+超参数只依据交叉验证 Accuracy 选择，核心成果中报告的最终测试集指标不参与模型选择。
 
 所选配置已与完整调参记录 [`baseline-20260807T223636Z-2045e435-5003`](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/tuning/) 和 [`subjectwise-20260807T224705Z-2045e435-5003`](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/tuning/) 逐项核对。
 
@@ -480,7 +485,12 @@ Rscript scripts/run_all.R --download-data --render
 | `artifacts/results/baseline_metrics.csv` | 已完成按样本方案的指标。 | 按样本的 Accuracy 和 Macro-F1 行。 |
 | `artifacts/results/subjectwise_metrics.csv` | 已完成参与者隔离方案的指标。 | 面向官方未见参与者的泛化。 |
 | `artifacts/results/protocol_comparison.csv` | 两份指标表逐行对应的差异。 | 差异具有描述性，而非参与者重叠的因果估计。 |
+| [划分审计](artifacts/manifests/split_audit.csv) | 记录受保护训练、验证与测试边界的参与者分配和重叠检查。 | 参与者隔离方案保持预期的划分完整性。 |
+| [特征审计](artifacts/manifests/feature_audit.csv) | 记录方案级预测变量数量，并检查 `subject` 已被排除。 | 模型输入只包含获准的传感器特征。 |
+| [逐折特征审计](artifacts/manifests/feature_audit_folds.csv) | 记录每一折的特征选择和预处理边界检查。 | 特征决策只在相应训练折内学习。 |
 | `artifacts/runs/<run-id>/tuning/*.csv` | 完整候选网格分数和所选配置。 | 超参数来自训练划分内的交叉验证。 |
+| [按样本运行诊断](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/diagnostics/) | 已完成按样本运行的类别平衡与折审计输出。 | 可审计基线划分与重采样结构。 |
+| [参与者隔离运行诊断](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/diagnostics/) | 已完成参与者隔离运行的类别平衡与分组折审计输出。 | 可在运行层面审计按参与者分组的重采样。 |
 | 方案比较图 | 方案比较的发布版渲染。 | 指标差异的可视化摘要。 |
 | 参与者隔离 Random Forest 混淆矩阵 | 从完成的参与者隔离运行复制的混淆矩阵。 | Random Forest 解读背后的类别错误。 |
 | PCA 活动投影图 | 所有公开窗口的 PCA 投影。 | 只支持探索性活动结构，不参与模型选择。 |
