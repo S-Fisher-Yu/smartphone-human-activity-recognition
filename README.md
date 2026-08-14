@@ -360,9 +360,9 @@ The public dataset is provided under [CC BY 4.0](https://creativecommons.org/lic
 | Decision Tree | cp=0.0005 | 0.918 | cp=0.0005 | 0.866 |
 | Random Forest | mtry=25 | 0.971 | mtry=15 | 0.914 |
 
-超参数只依据交叉验证 Accuracy 选择，核心成果中报告的最终留出集指标不参与模型选择。
+超参数只依据交叉验证 Accuracy 选择，核心发现中报告的最终测试集指标不参与模型选择。
 
-所选配置会与 [`baseline-20260807T223636Z-2045e435-5003`](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/tuning/) 和 [`subjectwise-20260807T224705Z-2045e435-5003`](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/tuning/) 的完整调优记录核对。
+所选配置已与完整调参记录 [`baseline-20260807T223636Z-2045e435-5003`](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/tuning/) 和 [`subjectwise-20260807T224705Z-2045e435-5003`](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/tuning/) 逐项核对。
 
 <!-- TUNING_ZH_END -->
 
