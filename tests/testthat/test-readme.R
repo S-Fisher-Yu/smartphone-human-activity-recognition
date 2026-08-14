@@ -580,16 +580,21 @@ test_that("README assigns methodology, results, and use content to matching bili
     expect_match(methodology, "TUNING", fixed = TRUE)
     expect_false(grepl("subjectwise_random_forest_confusion.png", methodology, fixed = TRUE))
     expect_false(grepl("artifacts/reports/baseline.html", methodology, fixed = TRUE))
+    expect_false(grepl("scripts/update_portfolio_figures.R", methodology, fixed = TRUE))
   }
   for (results in list(english_results, chinese_results)) {
     expect_match(results, "subjectwise_random_forest_confusion.png", fixed = TRUE)
     expect_match(results, "pca_activity_projection.png", fixed = TRUE)
     expect_false(grepl("TUNING", results, fixed = TRUE))
     expect_false(grepl("artifacts/reports/baseline.html", results, fixed = TRUE))
+    expect_false(grepl("scripts/update_portfolio_figures.R", results, fixed = TRUE))
   }
+  expect_match(english_results, "largest remaining errors", fixed = TRUE)
+  expect_match(chinese_results, "主要错误出现在", fixed = TRUE)
   for (use in list(english_use, chinese_use)) {
     expect_match(use, "artifacts/reports/baseline.html", fixed = TRUE)
     expect_match(use, "Rscript scripts/run_all.R", fixed = TRUE)
+    expect_match(use, "scripts/update_portfolio_figures.R", fixed = TRUE)
     expect_false(grepl("TUNING", use, fixed = TRUE))
     expect_false(grepl("subjectwise_random_forest_confusion.png", use, fixed = TRUE))
   }

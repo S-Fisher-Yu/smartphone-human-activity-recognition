@@ -113,8 +113,6 @@ The principal component analysis (PCA) view centres and scales all 561 engineere
 
 ![PCA projection of all public UCI HAR windows by activity](artifacts/figures/pca_activity_projection.png)
 
-After the validated UCI data are available locally, `Rscript scripts/update_portfolio_figures.R` regenerates both publication figures without retraining the models.
-
 ## Use, Reproduce, and Verify
 
 ### Repository guide
@@ -251,12 +249,7 @@ Random Forest 在官方参与者互斥测试集上表现最佳，Accuracy 为 0.
 ## 方法设计
 
 Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估。大多数预测位于对角线，主要错误出现在相近的动作类别之间，以及坐下（sitting）与站立（standing）之间。
-
-
 主成分分析（PCA）图先对 561 个经特征工程得到的公开预测变量进行中心化和标准化，再将全部 10,299 个窗口投影到两个主成分。PC1 和 PC2 分别解释 50.7% 和 6.2% 的特征方差。该图只用于观察活动类别的结构和重叠，不参与模型选择或性能评估。
-
-
-本地准备好经过验证的 UCI 数据后，运行 `Rscript scripts/update_portfolio_figures.R` 即可重新生成两张展示图，无需重新训练模型。
 
 ### 评估与调优
 
@@ -309,11 +302,17 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 
 ### 图表与误差分析
 
+Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估。大多数预测位于对角线，主要错误出现在相近的动作类别之间，以及坐下（sitting）与站立（standing）之间。
+
 ![Random Forest 在官方参与者互斥测试集上的混淆矩阵](artifacts/figures/subjectwise_random_forest_confusion.png)
+
+主成分分析（PCA）图先对 561 个经特征工程得到的公开预测变量进行中心化和标准化，再将全部 10,299 个窗口投影到两个主成分。PC1 和 PC2 分别解释 50.7% 和 6.2% 的特征方差。该图只用于观察活动类别的结构和重叠，不参与模型选择或性能评估。
 
 ![按活动着色的公开 UCI HAR 窗口 PCA 投影](artifacts/figures/pca_activity_projection.png)
 
 ## 使用、复现与验证
+
+### 仓库导览与命令
 
 建议先阅读报告，再查看对应的结果文件和源代码：
 
@@ -326,10 +325,6 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 - [`tests/testthat/`](tests/testthat/)：覆盖数据划分完整性、参与者隔离、模型拟合、结果文件、报告、隐私和流程编排的测试。
 
 只有当一次运行生成全部预期指标、调参表、混淆计数、边界检查记录、图表和完成状态清单后，README 中的发布结果才会更新。中英文结果与调参章节来自同一批经过验证的输出文件。
-
-### 环境与命令
-
-### 仓库导览
 
 环境要求为 R 4.5.1 和 Quarto。仓库中的 `renv.lock` 记录 R 包环境；分析脚本不会自动安装包。
 
@@ -354,9 +349,9 @@ Rscript tests/testthat.R
 Rscript scripts/update_portfolio_figures.R
 ```
 
-[data/README.md](data/README.md)记录固定的数据来源、验证规则、署名要求和不会纳入版本控制的本地数据目录结构。
+本地准备好经过验证的 UCI 数据后，上述命令即可重新生成两张展示图，无需重新训练模型。
 
-### 运行命令
+[data/README.md](data/README.md)记录固定的数据来源、验证规则、署名要求和不会纳入版本控制的本地数据目录结构。
 
 ## 局限性
 
