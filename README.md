@@ -117,7 +117,7 @@ The selected configurations are checked against the complete tuning records for 
 
 The generated table and protocol-comparison figure in [Key Results](#key-results) show the five-model outcomes without repeating the quantitative evidence here. Participant-separated evaluation targets generalisation to people absent from training, whereas a sample-level random split can place correlated windows from the same participant on both sides of the split. Because their test samples differ, the observed gaps remain descriptive rather than a causal estimate of participant overlap.
 
-For audit detail, inspect the completed [baseline tuning records](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/tuning/) and [participant-separated tuning records](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/tuning/). The two HTML reports are linked in [Choose a Reproduction Path](#choose-a-reproduction-path).
+For audit detail, inspect the completed [baseline tuning records](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/tuning/), [participant-separated tuning records](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/tuning/), [sample-level report](artifacts/reports/baseline.html), and [participant-separated report](artifacts/reports/subjectwise.html).
 
 ### Confusion Matrix and Class-Level Errors
 
@@ -135,9 +135,7 @@ The principal component analysis (PCA) view centres and scales all 561 engineere
 
 ### Choose a Reproduction Path
 
-- [Sample-level random-split report](artifacts/reports/baseline.html): executable reconstruction of the five-model reference design.
-- [Participant-separated evaluation report](artifacts/reports/subjectwise.html): grouped cross-validation, participant-boundary checks, model results, and error analysis.
-- [Evaluation comparison table](artifacts/results/protocol_comparison.csv): model-level differences in Accuracy and Macro-F1.
+To regenerate the complete analytical reports, follow the workflow below. The completed report evidence is linked from [Results and Interpretation](#results-and-interpretation).
 
 ### Environment and Repository Map
 
@@ -304,7 +302,7 @@ The public dataset is provided under [CC BY 4.0](https://creativecommons.org/lic
 
 [核心成果](#核心成果)中的生成表格和方案比较图展示了五类模型的量化结果，此处不重复表格或图片。参与者隔离评估考察模型泛化到训练阶段未见参与者的能力；按样本随机划分可能让同一参与者产生的相关窗口同时位于训练集和测试集。由于两种方案使用不同的测试样本，观察到的差异只能作描述性解释，不能视为参与者重叠的因果估计。
 
-如需审计细节，可查看已完成的[按样本随机划分调优记录](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/tuning/)和[参与者隔离调优记录](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/tuning/)。两份 HTML 报告链接见[选择复现路径](#选择复现路径)。
+如需审计细节，可查看已完成的[按样本随机划分调优记录](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/tuning/)、[参与者隔离调优记录](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/tuning/)、[按样本随机划分报告](artifacts/reports/baseline.html)和[参与者隔离报告](artifacts/reports/subjectwise.html)。
 
 ### 混淆矩阵与类别层面错误
 
@@ -322,9 +320,7 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 
 ### 选择复现路径
 
-- [按样本随机划分报告](artifacts/reports/baseline.html)：五模型参考设计的可执行重建。
-- [参与者隔离评估报告](artifacts/reports/subjectwise.html)：按参与者分组的交叉验证、参与者边界检查、模型结果和错误分析。
-- [评估方案比较表](artifacts/results/protocol_comparison.csv)：模型层面的 Accuracy 和 Macro-F1 差值。
+如需重新生成完整分析报告，请按下方流程运行。已完成的报告证据链接见[结果与解读](#结果与解读)。
 
 ### 环境与仓库地图
 
