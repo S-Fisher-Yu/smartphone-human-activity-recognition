@@ -486,40 +486,6 @@ test_that("public documentation is consolidated and contribution-neutral", {
   chinese_anchor <- regexpr('<a id="中文"></a>', readme, fixed = TRUE)[[1]]
   expect_gt(english_anchor, 0)
   expect_gt(chinese_anchor, english_anchor)
-  if (FALSE) {
-  english_headings <- c(
-    "## Project Overview",
-    "## Key Finding",
-    "## Visual Evidence",
-    "## Evaluation Design",
-    "## Model Training and Hyperparameter Tuning",
-    "## Project Structure",
-    "## Reproduction",
-    "## Limitations",
-    "## Data and Licensing",
-    "## Project Background"
-  )
-  chinese_headings <- c(
-    "## 项目概述",
-    "## 核心发现",
-    "## 可视化证据",
-    "## 评估设计",
-    "## 模型训练与超参数调优",
-    "## 项目结构",
-    "## 复现方法",
-    "## 局限性",
-    "## 数据与许可",
-    "## 项目背景"
-  )
-  for (heading in english_headings) {
-    position <- regexpr(heading, readme, fixed = TRUE)[[1]]
-    expect_gt(position, english_anchor)
-    expect_lt(position, chinese_anchor)
-  }
-  for (heading in chinese_headings) {
-    expect_gt(regexpr(heading, readme, fixed = TRUE)[[1]], chinese_anchor)
-  }
-  }
   expect_match(
     readme,
     "This portfolio repository reconstructs and extends the methodology",
