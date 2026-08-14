@@ -6,20 +6,7 @@
 
 An R-based comparison of five machine-learning models for recognising six daily activities from smartphone sensor data. The project contrasts a sample-level random split with participant-separated evaluation to measure generalisation to people absent from the training data.
 
-## Contents
-
-- [Project Overview](#project-overview)
-- [Key Finding](#key-finding)
-- [Visual Evidence](#visual-evidence)
-- [Evaluation Design](#evaluation-design)
-- [Model Training and Hyperparameter Tuning](#model-training-and-hyperparameter-tuning)
-- [Project Structure](#project-structure)
-- [Reproduction](#reproduction)
-- [Limitations](#limitations)
-- [Data and Licensing](#data-and-licensing)
-- [Project Background](#project-background)
-
-## Project Overview
+### Overview
 
 This project uses the public [UCI Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones) to classify six daily activities from accelerometer and gyroscope measurements. It compares Naive Bayes, multinomial Logistic Regression, K-Nearest Neighbours, Decision Tree, and Random Forest under two evaluation designs.
 
@@ -27,7 +14,7 @@ The main question is how well each model generalises to participants who do not 
 
 The repository provides a reproducible five-model workflow, tested rules for data separation, traceable outputs, standalone reports, and one command for the complete analysis.
 
-## Key Finding
+## Key Results
 
 Random Forest performed best on the official participant-disjoint test set, with Accuracy 0.941 and Macro-F1 0.939. Several models scored lower under participant-separated evaluation than under the sample-level random split. Because windows from the same person are correlated, a sample-level split can overstate performance on new participants.
 
@@ -53,7 +40,21 @@ The two evaluation designs use different test samples. These differences therefo
 
 ![Metric differences between participant-separated evaluation and the sample-level random split](artifacts/figures/protocol_comparison.png)
 
-## Visual Evidence
+## Contents
+
+- [Project Scope and Data](#project-scope-and-data)
+- [Methodology](#methodology)
+- [Results and Interpretation](#results-and-interpretation)
+- [Use, Reproduce, and Verify](#use-reproduce-and-verify)
+- [Limitations](#limitations)
+- [Further Documentation](#further-documentation)
+- [Data and Licensing](#data-and-licensing)
+
+## Project Scope and Data
+
+This repository reconstructs and extends the methodology of earlier collaborative academic work using public data and reproducible workflows.
+
+## Methodology
 
 The Random Forest confusion matrix comes from the same participant-separated run as the headline metrics. Most predictions lie on the diagonal. The largest remaining errors occur between related movements and between sitting and standing.
 
@@ -65,7 +66,7 @@ The principal component analysis (PCA) view centres and scales all 561 engineere
 
 After the validated UCI data are available locally, `Rscript scripts/update_portfolio_figures.R` regenerates both publication figures without retraining the models.
 
-## Evaluation Design
+### Evaluation protocol
 
 The two designs keep the model families and metrics fixed while changing how data are separated:
 
@@ -80,7 +81,7 @@ The two designs keep the model families and metrics fixed while changing how dat
 
 Both designs use seed 5003, the same five model families and tuning grids, and Accuracy as the cross-validation selection metric. Final evaluation reports Accuracy, Cohen's Kappa, and Macro-F1. The participant-separated workflow stops with an error if the same participant crosses a protected boundary or if the `subject` identifier enters the model matrix.
 
-## Model Training and Hyperparameter Tuning
+### Training and tuning
 
 <!-- TUNING_START -->
 
@@ -110,7 +111,9 @@ The selected configurations are checked against the complete tuning records for 
 
 <!-- TUNING_END -->
 
-## Project Structure
+## Results and Interpretation
+
+### Figures and error analysis
 
 Start with the reports, then inspect the supporting outputs and source code:
 
@@ -124,7 +127,9 @@ Start with the reports, then inspect the supporting outputs and source code:
 
 Published results are refreshed only after a run produces every expected metric, tuning table, confusion count, boundary audit, figure, and completion record. The English and Chinese results and tuning sections come from the same validated outputs.
 
-## Reproduction
+## Use, Reproduce, and Verify
+
+### Repository guide
 
 Prerequisites are R 4.5.1 and Quarto. The committed `renv.lock` records the R package environment. Analysis scripts do not install packages automatically.
 
@@ -151,6 +156,8 @@ Rscript scripts/update_portfolio_figures.R
 
 See [data/README.md](data/README.md) for the pinned source, validation checks, attribution requirements, and ignored local-data layout.
 
+### Commands
+
 ## Limitations
 
 - Differences between the two designs combine test-set composition with participant separation; they do not isolate a causal effect of participant overlap.
@@ -160,13 +167,15 @@ See [data/README.md](data/README.md) for the pinned source, validation checks, a
 - Five model families and limited tuning grids do not constitute state-of-the-art optimisation.
 - This repository presents offline analysis, not a deployed real-time, clinical, or safety system.
 
+## Further Documentation
+
+The [sample-level random-split report](artifacts/reports/baseline.html) and [participant-separated evaluation report](artifacts/reports/subjectwise.html) document the two executable analyses. The [evaluation comparison table](artifacts/results/protocol_comparison.csv) provides the model-level Accuracy and Macro-F1 differences, while [`tests/testthat/`](tests/testthat/) contains the verification suite.
+
 ## Data and Licensing
 
 The public dataset contains 10,299 labelled windows, 561 engineered predictors, six activities, and 30 participants. It is provided under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with [DOI 10.24432/C54S4K](https://doi.org/10.24432/C54S4K).
 
 The terms in [`LICENSE`](LICENSE) apply only to the original software and documentation in this repository; they do not replace the dataset licence. The repository does not redistribute raw participant data, private historical evidence, local source files, or temporary training outputs.
-
-## Project Background
 
 This portfolio repository reconstructs and extends the methodology of earlier collaborative academic work using public data and reproducible workflows.
 
@@ -178,7 +187,7 @@ This portfolio repository reconstructs and extends the methodology of earlier co
 
 这是一个使用 R 构建的智能手机活动识别项目，重点比较不同数据划分方式对模型评估可信度的影响。项目根据加速度计和陀螺仪数据识别六类日常活动，并评估五种机器学习模型对训练阶段未见参与者的泛化能力。
 
-## 目录
+### 导航
 
 - [项目概述](#项目概述)
 - [核心发现](#核心发现)
@@ -191,7 +200,7 @@ This portfolio repository reconstructs and extends the methodology of earlier co
 - [数据与许可](#数据与许可)
 - [项目背景](#项目背景)
 
-## 项目概述
+### 概述
 
 本项目使用公开的 [UCI Human Activity Recognition Using Smartphones 数据集](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)，根据手机加速度计和陀螺仪测量数据识别六类日常活动。项目在两种评估方案下比较 Naive Bayes、multinomial Logistic Regression、K-Nearest Neighbours、Decision Tree 和 Random Forest。
 
@@ -199,7 +208,7 @@ This portfolio repository reconstructs and extends the methodology of earlier co
 
 仓库提供一套可复现的五模型分析流程，包括经过测试的数据隔离规则、可核对的结果文件、独立分析报告，以及一条端到端运行命令。
 
-## 核心发现
+## 核心成果
 
 Random Forest 在官方参与者互斥测试集上表现最佳，Accuracy 为 0.941，Macro-F1 为 0.939。多种模型在参与者隔离评估中的得分低于按样本随机划分的结果。同一参与者产生的传感器窗口彼此相关，因此按样本划分可能高估模型对新参与者的泛化能力。
 
@@ -225,7 +234,21 @@ Random Forest 在官方参与者互斥测试集上表现最佳，Accuracy 为 0.
 
 ![参与者隔离评估与按样本随机划分之间的指标差异](artifacts/figures/protocol_comparison.png)
 
-## 可视化证据
+## 目录
+
+- [项目范围与数据](#项目范围与数据)
+- [方法设计](#方法设计)
+- [结果与解读](#结果与解读)
+- [使用、复现与验证](#使用复现与验证)
+- [局限性](#局限性)
+- [扩展文档](#扩展文档)
+- [数据与许可](#数据与许可)
+
+## 项目范围与数据
+
+本作品集仓库基于早期协作完成的学术项目进行重建，并使用公开数据和可复现流程扩展原有评估方法。
+
+## 方法设计
 
 Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估。大多数预测位于对角线，主要错误出现在相近的动作类别之间，以及坐下（sitting）与站立（standing）之间。
 
@@ -237,7 +260,9 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 
 本地准备好经过验证的 UCI 数据后，运行 `Rscript scripts/update_portfolio_figures.R` 即可重新生成两张展示图，无需重新训练模型。
 
-## 评估设计
+## 结果与解读
+
+### 评估方案
 
 两种评估方案使用相同的模型和指标，只改变数据隔离方式：
 
@@ -252,7 +277,7 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 
 两种方案都使用随机种子 5003、相同的五种模型和调参网格，并以 Accuracy 作为交叉验证选择指标。最终测试同时报告 Accuracy、Cohen's Kappa 和 Macro-F1。如果同一参与者跨越受保护的数据边界，或者 `subject` 标识进入模型矩阵，参与者隔离流程会立即报错并停止。
 
-## 模型训练与超参数调优
+### 训练与调优
 
 <!-- TUNING_ZH_START -->
 
@@ -282,7 +307,9 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 
 <!-- TUNING_ZH_END -->
 
-## 项目结构
+## 使用、复现与验证
+
+### 图表与误差分析
 
 建议先阅读报告，再查看对应的结果文件和源代码：
 
@@ -296,7 +323,9 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 
 只有当一次运行生成全部预期指标、调参表、混淆计数、边界检查记录、图表和完成状态清单后，README 中的发布结果才会更新。中英文结果与调参章节来自同一批经过验证的输出文件。
 
-## 复现方法
+### 环境与命令
+
+### 仓库导览
 
 环境要求为 R 4.5.1 和 Quarto。仓库中的 `renv.lock` 记录 R 包环境；分析脚本不会自动安装包。
 
@@ -323,6 +352,8 @@ Rscript scripts/update_portfolio_figures.R
 
 [data/README.md](data/README.md)记录固定的数据来源、验证规则、署名要求和不会纳入版本控制的本地数据目录结构。
 
+### 运行命令
+
 ## 局限性
 
 - 两种评估方案的差值同时受到测试集组成和参与者隔离方式的影响，不能将其单独解释为参与者重叠造成的因果效应。
@@ -332,12 +363,14 @@ Rscript scripts/update_portfolio_figures.R
 - 本项目只比较五种模型和有限的调参网格，不代表已经达到当前最优性能。
 - 本项目进行离线分析，不是已部署的实时系统、临床系统或安全系统。
 
+## 扩展文档
+
+[按样本随机划分报告](artifacts/reports/baseline.html)和[参与者隔离评估报告](artifacts/reports/subjectwise.html)记录两份可执行分析。[评估方案比较表](artifacts/results/protocol_comparison.csv)提供各模型 Accuracy 与 Macro-F1 差异，[`tests/testthat/`](tests/testthat/)包含验证测试套件。
+
 ## 数据与许可
 
 公开数据集包含 10,299 个带标签窗口、561 个工程特征、六类活动和 30 名参与者。数据采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，DOI 为 [10.24432/C54S4K](https://doi.org/10.24432/C54S4K)。
 
 [`LICENSE`](LICENSE) 中的条款只适用于本仓库的原创软件和文档，不能替代数据集许可。本仓库不会重新分发原始参与者数据、仅供本地核验的历史资料、本地源文件或临时训练输出。
-
-## 项目背景
 
 本作品集仓库基于早期协作完成的学术项目进行重建，并使用公开数据和可复现流程扩展原有评估方法。

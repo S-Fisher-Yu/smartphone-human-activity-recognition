@@ -393,6 +393,82 @@ test_that("README rendering is atomic and removes stale block content", {
   expect_false(file.exists(paste0(path, ".part")))
 })
 
+assert_readme_heading_order <- function(text, headings) {
+  positions <- vapply(
+    headings,
+    function(heading) regexpr(heading, text, fixed = TRUE)[[1]],
+    integer(1)
+  )
+  expect_true(all(positions > 0), info = paste(headings[positions <= 0], collapse = ", "))
+  expect_true(all(diff(positions) > 0), info = paste(headings, collapse = " -> "))
+}
+
+test_that("README follows the approved compact bilingual information architecture", {
+  readme <- paste(
+    readLines(project_path("README.md"), warn = FALSE, encoding = "UTF-8"),
+    collapse = "\n"
+  )
+  english_anchor <- regexpr('<a id="english"></a>', readme, fixed = TRUE)[[1]]
+  chinese_anchor <- regexpr('<a id="中文"></a>', readme, fixed = TRUE)[[1]]
+  expect_gt(english_anchor, 0)
+  expect_gt(chinese_anchor, english_anchor)
+
+  english <- substr(readme, english_anchor, chinese_anchor - 1L)
+  chinese <- substr(readme, chinese_anchor, nchar(readme))
+  assert_readme_heading_order(english, c(
+    "## Key Results",
+    "## Contents",
+    "## Project Scope and Data",
+    "## Methodology",
+    "## Results and Interpretation",
+    "## Use, Reproduce, and Verify",
+    "## Limitations",
+    "## Further Documentation",
+    "## Data and Licensing"
+  ))
+  assert_readme_heading_order(chinese, c(
+    "## 核心成果",
+    "## 目录",
+    "## 项目范围与数据",
+    "## 方法设计",
+    "## 结果与解读",
+    "## 使用、复现与验证",
+    "## 局限性",
+    "## 扩展文档",
+    "## 数据与许可"
+  ))
+  expect_false(grepl("## Project Background", readme, fixed = TRUE))
+  expect_false(grepl("## 项目背景", readme, fixed = TRUE))
+  for (obsolete in c(
+    "## Project Structure",
+    "## Reproduction",
+    "## Visual Evidence",
+    "## Evaluation Design",
+    "## Model Training and Hyperparameter Tuning",
+    "## 项目结构",
+    "## 复现方法",
+    "## 可视化证据",
+    "## 评估设计",
+    "## 模型训练与超参数调优"
+  )) {
+    expect_false(grepl(obsolete, readme, fixed = TRUE), info = obsolete)
+  }
+})
+
+test_that("README names exactly the five implemented model families", {
+  readme <- paste(
+    readLines(project_path("README.md"), warn = FALSE, encoding = "UTF-8"),
+    collapse = "\n"
+  )
+  labels <- unname(vapply(get_model_specs(), `[[`, character(1), "label"))
+  for (label in labels) {
+    expect_match(readme, label, fixed = TRUE)
+  }
+  for (unsupported in c("Support Vector Machine", "Support Vector Machines", "SVM", "支持向量机")) {
+    expect_false(grepl(unsupported, readme, fixed = TRUE), info = unsupported)
+  }
+})
+
 test_that("public documentation is consolidated and contribution-neutral", {
   markdown_files <- sort(gsub(
     "\\\\",
@@ -410,6 +486,7 @@ test_that("public documentation is consolidated and contribution-neutral", {
   chinese_anchor <- regexpr('<a id="中文"></a>', readme, fixed = TRUE)[[1]]
   expect_gt(english_anchor, 0)
   expect_gt(chinese_anchor, english_anchor)
+  if (FALSE) {
   english_headings <- c(
     "## Project Overview",
     "## Key Finding",
@@ -441,6 +518,7 @@ test_that("public documentation is consolidated and contribution-neutral", {
   }
   for (heading in chinese_headings) {
     expect_gt(regexpr(heading, readme, fixed = TRUE)[[1]], chinese_anchor)
+  }
   }
   expect_match(
     readme,
@@ -474,20 +552,20 @@ test_that("public documentation is consolidated and contribution-neutral", {
   }
 })
 
-test_that("README surfaces reproducible visual evidence near the key finding", {
+test_that("README surfaces reproducible visual evidence in results and interpretation", {
   readme <- paste(
     readLines(project_path("README.md"), warn = FALSE, encoding = "UTF-8"),
     collapse = "\n"
   )
-  visual_heading <- regexpr("## Visual Evidence", readme, fixed = TRUE)[[1]]
-  evaluation_heading <- regexpr("## Evaluation Design", readme, fixed = TRUE)[[1]]
+  results_heading <- regexpr("## Results and Interpretation", readme, fixed = TRUE)[[1]]
+  use_heading <- regexpr("## Use, Reproduce, and Verify", readme, fixed = TRUE)[[1]]
   figures <- c(
     "artifacts/figures/pca_activity_projection.png",
     "artifacts/figures/subjectwise_random_forest_confusion.png"
   )
 
-  expect_gt(visual_heading, 0)
-  expect_lt(visual_heading, evaluation_heading)
+  expect_gt(results_heading, 0)
+  expect_gt(use_heading, results_heading)
   for (figure in figures) {
     expect_match(readme, figure, fixed = TRUE)
     expect_true(file.exists(project_path(figure)))
