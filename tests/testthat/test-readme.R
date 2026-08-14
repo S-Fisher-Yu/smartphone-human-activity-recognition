@@ -21,7 +21,15 @@ test_that("README connects Windows commands to public evidence", {
     "artifacts/reports/subjectwise.html",
     "artifacts/runs/"
   )
-  for (value in c(required_commands, required_evidence)) {
+  required_workflow_limits <- c(
+    "| Run the complete workflow | Runs the complete core analysis workflow; refresh stable publication figures separately afterwards. |",
+    "| 运行完整流程 | 执行完整核心分析流程；稳定发布图需要随后单独刷新。 |"
+  )
+  for (value in c(
+    required_commands,
+    required_evidence,
+    required_workflow_limits
+  )) {
     expect_match(readme, value, fixed = TRUE)
   }
 })

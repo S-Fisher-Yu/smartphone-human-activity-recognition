@@ -142,7 +142,7 @@ Use this table to choose the smallest path that answers the question. To inspect
 | Review committed evidence | Opens the committed CSV, PNG, and HTML outputs from [Results and Interpretation](#results-and-interpretation). | None |
 | Run fast checks | Restores packages if needed and runs tests without fitting models. | Low |
 | Reproduce the core experiments | Runs both evaluation protocols, refreshes figures, and renders reports. | High |
-| Run the complete workflow | Downloads the public data when absent and performs every validated stage. | About 90 minutes on the verified workstation; hardware dependent |
+| Run the complete workflow | Runs the complete core analysis workflow; refresh stable publication figures separately afterwards. | About 90 minutes on the verified workstation; hardware dependent |
 
 ### Environment and Repository Map
 
@@ -397,7 +397,7 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 | 查看已提交证据 | 从[结果与解读](#结果与解读)打开已提交的 CSV、PNG 和 HTML 输出。 | 无 |
 | 运行快速检查 | 需要时恢复 R 包，并运行不拟合模型的测试。 | 低 |
 | 复现核心实验 | 运行两种评估方案、刷新图表并渲染报告。 | 高 |
-| 运行完整流程 | 数据缺失时下载公开数据，并执行每一个已验证阶段。 | 在已验证工作站上约 90 分钟；取决于硬件 |
+| 运行完整流程 | 执行完整核心分析流程；稳定发布图需要随后单独刷新。 | 在已验证工作站上约 90 分钟；取决于硬件 |
 
 ### 环境与仓库地图
 
