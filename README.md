@@ -4,7 +4,7 @@
 
 # Smartphone Human Activity Recognition
 
-This project classifies six daily activities from smartphone accelerometer and gyroscope features and asks whether model performance remains reliable when evaluation participants are absent from training. It compares five implemented model families under a sample-level random split and a participant-separated protocol, then publishes traceable metrics, tuning records, figures, and reproducible reports from the public UCI HAR dataset.
+This project classifies six daily activities from smartphone accelerometer and gyroscope features and asks whether model performance remains reliable when evaluation participants are absent from training. It compares five implemented model families under a sample-level random split and a participant-separated protocol, then provides traceable metrics, tuning records, figures, and reproducible reports from the public UCI HAR dataset.
 
 ## Key Results
 
@@ -44,7 +44,7 @@ The two evaluation designs use different test samples. These differences therefo
 
 ### Research Question and Objective
 
-The research question is whether apparent activity-recognition performance remains reliable for participants absent from model training. The objective is to compare five implemented model families under a sample-level random split and participant-separated evaluation, while keeping the model registry, metrics, and tuning process traceable. This portfolio repository reconstructs and extends the methodology of earlier collaborative academic work using public data and reproducible workflows.
+The research question is whether apparent activity-recognition performance remains reliable for participants absent from model training. The objective is to compare five implemented model families under a sample-level random split and participant-separated evaluation, while keeping the model registry, metrics, and tuning process traceable. This repository provides a reproducible comparison built from public data, tested workflows, and traceable artifacts.
 
 ### Dataset and Prediction Task
 
@@ -135,18 +135,18 @@ The principal component analysis (PCA) view centres and scales all 561 engineere
 
 ### Choose a Reproduction Path
 
-Use this table to choose the smallest path that answers the question. To inspect committed findings without rerunning anything, start in [Results and Interpretation](#results-and-interpretation), which links the two completed HTML reports directly.
+Use this table to choose the smallest path that answers the question. To inspect recorded findings without rerunning anything, start in [Results and Interpretation](#results-and-interpretation), which links the two completed HTML reports directly.
 
 | Path | What it does | Training cost |
 | --- | --- | --- |
-| Review committed evidence | Opens the committed CSV, PNG, and HTML outputs from [Results and Interpretation](#results-and-interpretation). | None |
-| Run fast checks | Restores packages if needed and runs tests. It does not start the high-cost five-model experiment entry points or update committed artifacts, but it does run lightweight KNN fits on synthetic test data. | Low |
+| Review repository evidence | Opens the recorded CSV, PNG, and HTML outputs from [Results and Interpretation](#results-and-interpretation). | None |
+| Run fast checks | Restores packages if needed and runs tests. It does not start the high-cost five-model experiment entry points or update recorded artifacts, but it does run lightweight KNN fits on synthetic test data. | Low |
 | Reproduce the core experiments | Runs both evaluation protocols, refreshes figures, and renders reports. | High |
 | Run the complete workflow | Runs the complete core analysis workflow; refresh stable publication figures separately afterwards. | About 90 minutes on the verified workstation; hardware dependent |
 
 ### Environment and Repository Map
 
-Prerequisites are R 4.5.1 and Quarto. The committed `renv.lock` records the R package environment, and no analysis script installs a missing package automatically. The approximately 58 MB UCI archive and the approximately 90-minute full-run duration are observed values from the verified workstation, not guarantees for another machine or network.
+Prerequisites are R 4.5.1 and Quarto. The repository's `renv.lock` records the R package environment, and no analysis script installs a missing package automatically. The approximately 58 MB UCI archive and the approximately 90-minute full-run duration are observed values from the verified workstation, not guarantees for another machine or network.
 
 | Path | Purpose |
 | --- | --- |
@@ -166,15 +166,15 @@ From the repository root:
 Rscript -e "renv::restore()"
 ```
 
-`renv::restore()` restores the package library recorded by `renv.lock`; it does not train a model and has no committed result artifact of its own. It is normally a one-off or environment-repair step; its cost depends on which packages are already cached.
+`renv::restore()` restores the package library recorded by `renv.lock`; it does not train a model or create a result artifact. It is normally a one-off or environment-repair step; its cost depends on which packages are already cached.
 
-Then run the fast tests. They do not start the high-cost five-model experiment entry points or update committed artifacts, but they do perform lightweight KNN fits on synthetic test data:
+Then run the fast tests. They do not start the high-cost five-model experiment entry points or update recorded artifacts, but they do perform lightweight KNN fits on synthetic test data:
 
 ```powershell
 Rscript tests/testthat.R
 ```
 
-This invokes the project test runner. It does not start the high-cost five-model experiment entry points or regenerate committed metrics, figures, reports, or run artifacts. It does perform lightweight KNN fits on synthetic test data. A passing test summary verifies contracts for splits, models, outputs, privacy, and orchestration; it is not evidence that a fresh experiment has been run.
+This invokes the project test runner. It does not start the high-cost five-model experiment entry points or regenerate recorded metrics, figures, reports, or run artifacts. It does perform lightweight KNN fits on synthetic test data. A passing test summary verifies contracts for splits, models, outputs, privacy, and orchestration; it is not evidence that a fresh experiment has been run.
 
 ### Reproduce the Core Experiments
 
@@ -256,7 +256,7 @@ Read [`data/README.md`](data/README.md) before downloading or attributing the UC
 
 ## Data and Licensing
 
-The public dataset is provided under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with [DOI 10.24432/C54S4K](https://doi.org/10.24432/C54S4K). The terms in [`LICENSE`](LICENSE) apply only to the original software and documentation in this repository; they do not replace the dataset licence. The repository does not redistribute raw participant data, private historical evidence, local source files, or temporary training outputs.
+The public dataset is provided under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with [DOI 10.24432/C54S4K](https://doi.org/10.24432/C54S4K). The terms in [`LICENSE`](LICENSE) apply only to the original software and documentation in this repository; they do not replace the dataset licence. The repository does not redistribute raw participant data, ignored local inputs, or temporary training outputs.
 
 ---
 
@@ -264,7 +264,7 @@ The public dataset is provided under [CC BY 4.0](https://creativecommons.org/lic
 
 # 智能手机人体活动识别
 
-本项目根据智能手机加速度计和陀螺仪特征识别六类日常活动，并考察模型对训练阶段未见参与者的泛化能力是否仍然可靠。它以按样本随机划分和参与者隔离评估两种方案比较五类已实现模型，并从公开 UCI HAR 数据集发布可追溯的指标、调优记录、图表和可复现报告。
+本项目根据智能手机加速度计和陀螺仪特征识别六类日常活动，并考察模型对训练阶段未见参与者的泛化能力是否仍然可靠。它以按样本随机划分和参与者隔离评估两种方案比较五类已实现模型，并基于公开 UCI HAR 数据集提供可追溯的指标、调优记录、图表和可复现报告。
 
 ## 核心成果
 
@@ -304,7 +304,7 @@ The public dataset is provided under [CC BY 4.0](https://creativecommons.org/lic
 
 ### 研究问题与目标
 
-研究问题是：活动识别模型面对训练阶段未见参与者时，表面上的性能是否仍然可靠。项目目标是在保持模型注册表、指标和调优过程可追溯的前提下，以按样本随机划分和参与者隔离评估比较五类已实现模型。本作品集仓库基于早期协作完成的学术项目进行重建，并使用公开数据和可复现流程扩展原有评估方法。
+研究问题是：活动识别模型面对训练阶段未见参与者时，表面上的性能是否仍然可靠。项目目标是在保持模型注册表、指标和调优过程可追溯的前提下，以按样本随机划分和参与者隔离评估比较五类已实现模型。本仓库以公开数据、经过测试的流程和可追溯产物提供可复现比较。
 
 ### 数据集与预测任务
 
@@ -395,18 +395,18 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 
 ### 选择复现路径
 
-请按问题选择成本最低的路径。若只需检查已提交的结论而不重新运行，请从[结果与解读](#结果与解读)开始；其中直接链接了两份已完成的 HTML 报告。
+请按问题选择成本最低的路径。若只需检查仓库中已有的结论而不重新运行，请从[结果与解读](#结果与解读)开始；其中直接链接了两份已完成的 HTML 报告。
 
 | 路径 | 作用 | 训练成本 |
 | --- | --- | --- |
-| 查看已提交证据 | 从[结果与解读](#结果与解读)打开已提交的 CSV、PNG 和 HTML 输出。 | 无 |
-| 运行快速检查 | 需要时恢复 R 包并运行测试。它不会启动五模型高成本实验入口，也不会更新已提交产物；但会对合成测试数据执行轻量 KNN 拟合。 | 低 |
+| 查看仓库证据 | 从[结果与解读](#结果与解读)打开仓库中记录的 CSV、PNG 和 HTML 输出。 | 无 |
+| 运行快速检查 | 需要时恢复 R 包并运行测试。它不会启动五模型高成本实验入口，也不会更新仓库产物；但会对合成测试数据执行轻量 KNN 拟合。 | 低 |
 | 复现核心实验 | 运行两种评估方案、刷新图表并渲染报告。 | 高 |
 | 运行完整流程 | 执行完整核心分析流程；稳定发布图需要随后单独刷新。 | 在已验证工作站上约 90 分钟；取决于硬件 |
 
 ### 环境与仓库地图
 
-前提环境为 R 4.5.1 和 Quarto。已提交的 `renv.lock` 记录 R 包环境，分析脚本不会自动安装缺失依赖。约 58 MB 的 UCI 归档和约 90 分钟的完整运行时间均来自已验证工作站的观测值，不保证适用于其他机器或网络。
+前提环境为 R 4.5.1 和 Quarto。仓库中的 `renv.lock` 记录 R 包环境，分析脚本不会自动安装缺失依赖。约 58 MB 的 UCI 归档和约 90 分钟的完整运行时间均来自已验证工作站的观测值，不保证适用于其他机器或网络。
 
 | 路径 | 用途 |
 | --- | --- |
@@ -424,15 +424,15 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 Rscript -e "renv::restore()"
 ```
 
-`renv::restore()` 会恢复 `renv.lock` 锁定的包库；它不会训练模型，也不产生独立的已提交结果产物。通常只需在首次配置或修复环境时执行，成本取决于本地缓存中已有的包。
+`renv::restore()` 会恢复 `renv.lock` 锁定的包库；它不会训练模型，也不产生独立的结果产物。通常只需在首次配置或修复环境时执行，成本取决于本地缓存中已有的包。
 
-随后运行快速测试。它们不会启动五模型高成本实验入口，也不会更新已提交产物；但会对合成测试数据执行轻量 KNN 拟合：
+随后运行快速测试。它们不会启动五模型高成本实验入口，也不会更新仓库产物；但会对合成测试数据执行轻量 KNN 拟合：
 
 ```powershell
 Rscript tests/testthat.R
 ```
 
-该命令调用项目测试运行器。它不会启动五模型高成本实验入口，也不会重新生成已提交的指标、图表、报告或运行产物；但会对合成测试数据执行轻量 KNN 拟合。通过的测试摘要验证划分、模型、输出、隐私和编排契约；它不表示刚刚完成了一次新实验。
+该命令调用项目测试运行器。它不会启动五模型高成本实验入口，也不会重新生成仓库中记录的指标、图表、报告或运行产物；但会对合成测试数据执行轻量 KNN 拟合。通过的测试摘要验证划分、模型、输出、隐私和编排契约；它不表示刚刚完成了一次新实验。
 
 ### 复现核心实验
 
@@ -514,4 +514,4 @@ Rscript scripts/run_all.R --download-data --render
 
 ## 数据与许可
 
-公开数据集采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可，并有 [DOI 10.24432/C54S4K](https://doi.org/10.24432/C54S4K)。[`LICENSE`](LICENSE) 的条款只适用于本仓库中的原创软件和文档，不替代数据集许可。仓库不再分发原始参与者数据、私有历史证据、本地源文件或临时训练输出。
+公开数据集采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可，并有 [DOI 10.24432/C54S4K](https://doi.org/10.24432/C54S4K)。[`LICENSE`](LICENSE) 的条款只适用于本仓库中的原创软件和文档，不替代数据集许可。仓库不再分发原始参与者数据、被忽略的本地输入或临时训练输出。

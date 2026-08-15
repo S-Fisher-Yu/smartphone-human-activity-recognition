@@ -5,7 +5,7 @@ publication_text <- function(path) {
   )
 }
 
-test_that("the publication candidate omits private identities and course internals", {
+test_that("the tracked publication set omits private identities and non-public context", {
   tracked <- system2(
     "git",
     c("-C", project_root, "ls-files"),
@@ -21,12 +21,17 @@ test_that("the publication candidate omits private identities and course interna
     text_paths
   )
 
-  forbidden_academic_hex <- c(
+  forbidden_context_hex <- c(
     "7374617435303033",
     "756e6976657273697479206f66207379646e6579",
     "7465616d206173736573736d656e74",
     "636f75727365776f726b",
     "61737369676e6d656e74",
+    "636f75727365206d6174657269616c73",
+    "61636164656d696320776f726b",
+    "e5ada6e69cafe9a1b9e79bae",
+    "7072697661746520686973746f726963616c",
+    "70726976617465206d657267656420686973746f726963616c",
     "696e646976696475616c20636f6e747269627574696f6e",
     "706572736f6e616c20636f6e747269627574696f6e",
     "7465616d20636f6e747269627574696f6e"
@@ -35,22 +40,22 @@ test_that("the publication candidate omits private identities and course interna
     positions <- seq.int(1L, nchar(value), by = 2L)
     rawToChar(as.raw(strtoi(substring(value, positions, positions + 1L), 16L)))
   }
-  forbidden_academic_patterns <- vapply(
-    forbidden_academic_hex,
+  forbidden_context_patterns <- vapply(
+    forbidden_context_hex,
     decode_hex,
     character(1)
   )
-  academic_flags <- vapply(names(contents), function(relative) {
+  context_flags <- vapply(names(contents), function(relative) {
     text <- tolower(paste(relative, contents[[relative]]))
     any(vapply(
-      forbidden_academic_patterns,
+      forbidden_context_patterns,
       grepl,
       logical(1),
       x = text,
       fixed = TRUE
     ))
   }, logical(1))
-  academic_offenders <- names(contents)[academic_flags]
+  context_offenders <- names(contents)[context_flags]
 
   email_pattern <- "[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}"
   email_offenders <- character()
@@ -176,11 +181,22 @@ test_that("the publication candidate omits private identities and course interna
     }
   }
 
-  expect_identical(sort(unique(academic_offenders)), character())
+  expect_identical(sort(unique(context_offenders)), character())
   expect_identical(sort(unique(identity_offenders)), character())
   expect_identical(sort(unique(email_offenders)), character())
   expect_identical(sort(unique(home_path_offenders)), character())
   expect_identical(sort(unique(secret_offenders)), character())
+})
+
+test_that("the licence describes third-party materials without source-specific provenance", {
+  licence <- publication_text(project_path("LICENSE"))
+  licence_one_line <- gsub("\\s+", " ", licence)
+
+  expect_match(
+    licence_one_line,
+    "datasets, APIs, documentation, software, and other external materials",
+    fixed = TRUE
+  )
 })
 
 test_that("standalone reports are excluded from GitHub language statistics", {

@@ -19,8 +19,8 @@ Suggested attribution:
 > Activity Recognition Using Smartphones [Dataset]. UCI Machine Learning
 > Repository. https://doi.org/10.24432/C54S4K
 
-The repository's MIT License covers only its original software and
-documentation. It does not replace the dataset's CC BY 4.0 licence.
+The repository's custom all-rights-reserved licence covers only its original
+software and documentation. It does not replace the dataset's CC BY 4.0 licence.
 
 ## Download and validation
 
@@ -51,7 +51,7 @@ Downloaded data use Git-ignored paths:
 - `data/raw/` contains the official ZIP archive.
 - `data/extracted/` contains the extracted UCI files.
 
-Do not commit the archive, extracted files, private merged historical data, or another
-raw copy of the dataset. Versioned repository outputs are limited to source
+Do not commit the archive, extracted files, or another raw copy of the dataset.
+Versioned repository outputs are limited to source
 metadata, reproducible scripts, compact result tables, audits, and derived
 figures reviewed for public use.

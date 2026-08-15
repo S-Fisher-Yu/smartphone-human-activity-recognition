@@ -26,8 +26,8 @@ test_that("README connects Windows commands to public evidence", {
     "| 运行完整流程 | 执行完整核心分析流程；稳定发布图需要随后单独刷新。 |"
   )
   required_fast_check_contracts <- c(
-    "It does not start the high-cost five-model experiment entry points or update committed artifacts, but it does run lightweight KNN fits on synthetic test data.",
-    "它不会启动五模型高成本实验入口，也不会更新已提交产物；但会对合成测试数据执行轻量 KNN 拟合。"
+    "It does not start the high-cost five-model experiment entry points or update recorded artifacts, but it does run lightweight KNN fits on synthetic test data.",
+    "它不会启动五模型高成本实验入口，也不会更新仓库产物；但会对合成测试数据执行轻量 KNN 拟合。"
   )
   for (value in c(
     required_commands,
@@ -588,12 +588,12 @@ test_that("public documentation is consolidated and contribution-neutral", {
   expect_gt(chinese_anchor, english_anchor)
   expect_match(
     readme,
-    "This portfolio repository reconstructs and extends the methodology",
+    "This repository provides a reproducible comparison built from public data",
     fixed = TRUE
   )
   expect_match(
     readme,
-    "本作品集仓库基于早期协作完成的学术项目进行重建",
+    "本仓库以公开数据、经过测试的流程和可追溯产物提供可复现比较",
     fixed = TRUE
   )
 
