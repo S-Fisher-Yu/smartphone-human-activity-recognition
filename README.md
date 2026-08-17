@@ -44,7 +44,7 @@ The two evaluation designs use different test samples. These differences therefo
 
 ### Research Question and Objective
 
-The research question is whether apparent activity-recognition performance remains reliable for participants absent from model training. The objective is to compare five implemented model families under a sample-level random split and participant-separated evaluation, while keeping the model registry, metrics, and tuning process traceable. This repository provides a reproducible comparison built from public data, tested workflows, and traceable artifacts.
+The research question is whether performance measured with a conventional sample-level split remains reliable when the model is evaluated on participants absent from training. The objective is to compare five implemented model families under a sample-level random split and participant-separated evaluation, while keeping the model registry, metrics, and tuning process traceable. This repository provides a reproducible comparison built from public data, tested workflows, and traceable artifacts.
 
 ### Dataset and Prediction Task
 
@@ -54,7 +54,7 @@ The public [UCI Human Activity Recognition Using Smartphones dataset](https://ar
 
 ### Preprocessing and Feature Boundaries
 
-The workflow excludes the `subject` identifier from the model matrix and treats the 561 engineered sensor features as predictors. Feature filtering, centring, scaling, and any pipeline PCA are learned only from the relevant training partition or resampling fold, then applied to its assessment data. This preserves the participant boundary and prevents test information from entering fitted preprocessing steps.
+The workflow excludes the `subject` identifier from the model matrix and treats the 561 engineered sensor features as predictors. Feature filtering, centring, scaling, and principal component analysis (PCA), when configured in a model pipeline, are learned only from the relevant training partition or resampling fold and then applied to its assessment data. This preserves the participant boundary and prevents test information from entering fitted preprocessing steps.
 
 ### Why These Five Models
 
@@ -72,7 +72,7 @@ The workflow excludes the `subject` identifier from the model matrix and treats 
 |---|---|---|
 | Test split | Activity-stratified 70/30 random split by sample row | Official UCI participant-disjoint train/test split |
 | Participant overlap | Allowed and recorded | Must be zero across protected boundaries |
-| Cross-validation | Shared stratified 5-fold CV over sample rows | 5-fold CV grouped by participant |
+| Cross-validation | The same activity-stratified 5-fold split for all models | 5-fold CV grouped by participant |
 | Feature filtering | Learned from the baseline training partition | Relearned inside each cross-validation training fold |
 | Scaling and PCA | Refitted during baseline resampling | Refitted inside each participant-grouped training fold |
 | Evaluation target | May include participants already represented in training | Fixed participants absent from training |
@@ -142,7 +142,7 @@ Use this table to choose the smallest path that answers the question. To inspect
 | Review repository evidence | Opens the recorded CSV, PNG, and HTML outputs from [Results and Interpretation](#results-and-interpretation). | None |
 | Run fast checks | Restores packages if needed and runs tests. It does not start the high-cost five-model experiment entry points or update recorded artifacts, but it does run lightweight KNN fits on synthetic test data. | Low |
 | Reproduce the core experiments | Runs both evaluation protocols, refreshes figures, and renders reports. | High |
-| Run the complete workflow | Runs the complete core analysis workflow; refresh stable publication figures separately afterwards. | About 90 minutes on the verified workstation; hardware dependent |
+| Run the complete workflow | Runs the complete core analysis workflow; refresh stable README figures separately afterwards. | About 90 minutes on the verified workstation; hardware dependent |
 
 ### Environment and Repository Map
 
@@ -154,7 +154,7 @@ Prerequisites are R 4.5.1 and Quarto. The repository's `renv.lock` records the R
 | `scripts/` | Download, experiment, figure, README, report, and orchestration entry points. |
 | `reports/` | Quarto sources for the two analytical reports. |
 | `artifacts/results/` | Stable metrics and protocol comparison tables. |
-| `artifacts/figures/` | Portfolio figures referenced by the README. |
+| `artifacts/figures/` | Stable figures referenced by the README. |
 | `artifacts/runs/` | Run-specific tuning, confusion, diagnostics, and manifests. |
 | `tests/testthat/` | Split-integrity, model, output, privacy, and orchestration tests. |
 
@@ -184,7 +184,7 @@ With validated local data available, run the sample-level protocol first:
 Rscript scripts/run_baseline.R --models=all
 ```
 
-This entry point fits and tunes all five registered models using the sample-level random-split protocol, so it is a high-cost training step. On success it writes `artifacts/results/baseline_metrics.csv`, `artifacts/manifests/baseline_run_manifest.csv`, and a run-specific directory under `artifacts/runs/`; these support the sample-level metric rows and their tuning audit.
+This entry point fits and tunes all five registered models using the sample-level random-split protocol, so it is a high-cost training step. On success it writes `artifacts/results/baseline_metrics.csv`, `artifacts/manifests/baseline_run_manifest.csv`, and a run-specific directory under `artifacts/runs/`. These outputs provide evidence for the sample-level metrics and tuning audit.
 
 Then run the participant-separated protocol:
 
@@ -194,13 +194,13 @@ Rscript scripts/run_subjectwise.R --models=all
 
 This is the second high-cost training step. It fits the same five model families while preserving participant separation, then writes `artifacts/results/subjectwise_metrics.csv`, refreshes `artifacts/results/protocol_comparison.csv` and `artifacts/figures/protocol_comparison.png`, and records its tuning, confusion, diagnostics, and manifest files under `artifacts/runs/`. These outputs support the participant-separated results and the descriptive protocol comparison in [Results and Interpretation](#results-and-interpretation).
 
-After the participant-separated run has completed, refresh the stable publication figures:
+After the participant-separated run has completed, refresh the stable README figures:
 
 ```powershell
 Rscript scripts/update_portfolio_figures.R
 ```
 
-This script does not fit models. It validates local data and the completed participant-separated manifest, then refreshes the stable PCA and Random Forest confusion figures. The PCA figure is exploratory only; the confusion matrix locates the class-level errors described in [Results and Interpretation](#results-and-interpretation).
+This script does not fit models. It validates local data and the completed participant-separated manifest, then refreshes the stable PCA and Random Forest confusion figures. The PCA figure is exploratory only; the confusion matrix shows the class-level errors described in [Results and Interpretation](#results-and-interpretation).
 
 Finally render the two analytical reports:
 
@@ -228,13 +228,13 @@ Successful reproduction should leave two protocol metric CSVs, tuning CSVs, thre
 | `artifacts/results/subjectwise_metrics.csv` | Metrics for the completed participant-separated protocol. | Generalisation to official unseen participants. |
 | `artifacts/results/protocol_comparison.csv` | Row-aligned differences between the two protocol metric tables. | Differences are descriptive, not a causal estimate of overlap. |
 | [Split audit](artifacts/manifests/split_audit.csv) | Participant membership and overlap checks for the protected train, validation, and test boundaries. | The participant-separated protocol preserves the intended split integrity. |
-| [Feature audit](artifacts/manifests/feature_audit.csv) | Protocol-level predictor counts and checks that `subject` is excluded. | Model inputs contain only approved sensor features. |
+| [Feature audit](artifacts/manifests/feature_audit.csv) | Protocol-level predictor counts and checks that `subject` is excluded. | Model inputs contain only validated sensor features. |
 | [Fold-level feature audit](artifacts/manifests/feature_audit_folds.csv) | Per-fold feature-selection and preprocessing boundary checks. | Feature decisions are learned within the appropriate training folds. |
 | `artifacts/runs/<run-id>/tuning/*.csv` | Complete candidate-grid scores and selected configurations. | Hyperparameters came from training-partition cross-validation. |
 | [Baseline diagnostics](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/diagnostics/) | Class-balance and fold-audit outputs for the completed sample-level run. | The baseline split and resampling structure are inspectable. |
 | [Participant-separated diagnostics](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/diagnostics/) | Class-balance and grouped fold-audit outputs for the completed participant-separated run. | Participant-grouped resampling is inspectable at run level. |
-| `artifacts/figures/protocol_comparison.png` | Publication rendering of the protocol comparison. | Visual summary of the metric differences. |
-| Participant-separated Random Forest confusion figure | Confusion matrix copied from the completed participant-separated run. | Class-level errors behind the Random Forest interpretation. |
+| `artifacts/figures/protocol_comparison.png` | Rendered protocol-comparison figure. | Visual summary of the metric differences. |
+| Participant-separated Random Forest confusion figure | Confusion matrix copied from the completed participant-separated run. | Evidence for the interpretation of Random Forest class-level errors. |
 | PCA activity-projection figure | PCA projection of all public windows. | Exploratory activity structure only, not model selection. |
 | Completed baseline HTML report | Rendered analysis for the sample-level protocol. | Traceable detail behind its metrics and tuning. |
 | Completed participant-separated HTML report | Rendered analysis for the participant-separated protocol. | Traceable detail behind its metrics and error analysis. |
@@ -247,7 +247,7 @@ See [`data/README.md`](data/README.md) for the pinned source, validation checks,
 - The official test set contains only nine participants absent from training, so one split does not quantify population-level uncertainty.
 - Overlapping windows remain correlated within each participant.
 - Results from this controlled smartphone study may not generalise to other devices, carrying positions, populations, or uncontrolled settings.
-- Five model families and limited tuning grids do not constitute state-of-the-art optimisation.
+- Five model families and bounded tuning grids are not a comprehensive search for state-of-the-art performance.
 - This repository presents offline analysis, not a deployed real-time, clinical, or safety system.
 
 ## Further Documentation
@@ -278,7 +278,7 @@ The public dataset is provided under [CC BY 4.0](https://creativecommons.org/lic
 | Decision Tree | 0.923 | 0.838 | -8.48 | 0.920 | 0.832 | -8.80 |
 | Random Forest | 0.976 | 0.941 | -3.54 | 0.976 | 0.939 | -3.69 |
 
-**参与者隔离评估结果。** Random Forest 在官方参与者互斥测试集上排名第一（Accuracy 0.941；Macro-F1 0.939）。
+**最佳参与者隔离结果。** Random Forest 在官方参与者互斥测试集上排名第一（Accuracy 0.941；Macro-F1 0.939）。
 
 **最大的 Accuracy 差值。** 以按样本随机划分为参照，K-Nearest Neighbours 的 Accuracy 差值为 -9.12 个百分点。
 
@@ -304,7 +304,7 @@ The public dataset is provided under [CC BY 4.0](https://creativecommons.org/lic
 
 ### 研究问题与目标
 
-研究问题是：活动识别模型面对训练阶段未见参与者时，表面上的性能是否仍然可靠。项目目标是在保持模型注册表、指标和调优过程可追溯的前提下，以按样本随机划分和参与者隔离评估比较五类已实现模型。本仓库以公开数据、经过测试的流程和可追溯产物提供可复现比较。
+研究问题是：按常规划分得到的活动识别性能，能否泛化到训练阶段未见的参与者。项目目标是在保持模型注册表、指标和调优过程可追溯的前提下，以按样本随机划分和参与者隔离评估比较五类已实现模型。本仓库以公开数据、经过测试的流程和可追溯产物提供可复现比较。
 
 ### 数据集与预测任务
 
@@ -314,7 +314,7 @@ The public dataset is provided under [CC BY 4.0](https://creativecommons.org/lic
 
 ### 预处理与特征边界
 
-流程将 `subject` 标识排除在模型矩阵之外，并以 561 个工程传感器特征作为预测变量。特征筛选、中心化、标准化和管线中的 PCA 只在相应训练划分或重采样训练折中学习，再应用到对应评估数据。这一边界设置避免测试信息进入已拟合的预处理步骤，并保持参与者隔离。
+流程将 `subject` 标识排除在模型矩阵之外，并以 561 个工程传感器特征作为预测变量。特征筛选、中心化、标准化，以及模型管线中配置的主成分分析（PCA），都只在相应训练划分或重采样训练折中学习，再应用到对应评估数据。这一边界设置避免测试信息进入已拟合的预处理步骤，并保持参与者隔离。
 
 ### 为什么比较这五种模型
 
@@ -332,7 +332,7 @@ The public dataset is provided under [CC BY 4.0](https://creativecommons.org/lic
 |---|---|---|
 | 测试集划分 | 按活动类别分层后，以 70/30 随机划分样本行 | 使用 UCI 官方的参与者互斥训练集和测试集 |
 | 参与者重叠 | 允许存在并记录实际重叠 | 受保护的数据边界之间必须为零 |
-| 交叉验证 | 在样本行上进行共享的 5 折分层交叉验证 | 按参与者分组的 5 折交叉验证 |
+| 交叉验证 | 所有模型使用同一组按活动类别分层的 5 折划分 | 按参与者分组的 5 折交叉验证 |
 | 特征筛选 | 根据基线训练集确定 | 在每个交叉验证训练折内重新确定 |
 | 标准化与 PCA | 在基线重采样过程中重新拟合 | 在每个参与者分组训练折内重新拟合 |
 | 评估对象 | 可能包含训练阶段已经出现的参与者 | 固定的一组训练阶段未见参与者 |
@@ -400,9 +400,9 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 | 路径 | 作用 | 训练成本 |
 | --- | --- | --- |
 | 查看仓库证据 | 从[结果与解读](#结果与解读)打开仓库中记录的 CSV、PNG 和 HTML 输出。 | 无 |
-| 运行快速检查 | 需要时恢复 R 包并运行测试。它不会启动五模型高成本实验入口，也不会更新仓库产物；但会对合成测试数据执行轻量 KNN 拟合。 | 低 |
+| 运行快速检查 | 需要时恢复 R 包并运行测试。它不会启动需要训练全部五种模型的高成本实验流程，也不会更新仓库产物；但会对合成测试数据执行轻量 KNN 拟合。 | 低 |
 | 复现核心实验 | 运行两种评估方案、刷新图表并渲染报告。 | 高 |
-| 运行完整流程 | 执行完整核心分析流程；稳定发布图需要随后单独刷新。 | 在已验证工作站上约 90 分钟；取决于硬件 |
+| 运行完整流程 | 执行完整核心分析流程；README 中的稳定图表需要随后单独刷新。 | 在已验证工作站上约 90 分钟；取决于硬件 |
 
 ### 环境与仓库地图
 
@@ -414,7 +414,7 @@ Random Forest 的混淆矩阵与核心指标来自同一次参与者隔离评估
 | `scripts/` | 下载、实验、图表、README、报告和编排入口。 |
 | `reports/` | 两份分析报告的 Quarto 源文件。 |
 | `artifacts/results/` | 稳定指标和方案比较表。 |
-| `artifacts/figures/` | README 引用的作品集图表。 |
+| `artifacts/figures/` | README 引用的稳定图表。 |
 | `artifacts/runs/` | 每次运行的调优、混淆矩阵、诊断和清单。 |
 | `tests/testthat/` | 划分完整性、模型、输出、隐私和编排测试。 |
 
@@ -426,13 +426,13 @@ Rscript -e "renv::restore()"
 
 `renv::restore()` 会恢复 `renv.lock` 锁定的包库；它不会训练模型，也不产生独立的结果产物。通常只需在首次配置或修复环境时执行，成本取决于本地缓存中已有的包。
 
-随后运行快速测试。它们不会启动五模型高成本实验入口，也不会更新仓库产物；但会对合成测试数据执行轻量 KNN 拟合：
+随后运行快速测试。它们不会启动需要训练全部五种模型的高成本实验流程，也不会更新仓库产物；但会对合成测试数据执行轻量 KNN 拟合：
 
 ```powershell
 Rscript tests/testthat.R
 ```
 
-该命令调用项目测试运行器。它不会启动五模型高成本实验入口，也不会重新生成仓库中记录的指标、图表、报告或运行产物；但会对合成测试数据执行轻量 KNN 拟合。通过的测试摘要验证划分、模型、输出、隐私和编排契约；它不表示刚刚完成了一次新实验。
+该命令调用项目测试运行器。它不会启动需要训练全部五种模型的高成本实验流程，也不会重新生成仓库中记录的指标、图表、报告或运行产物；但会对合成测试数据执行轻量 KNN 拟合。通过的测试摘要验证划分、模型、输出、隐私和编排契约；它不表示刚刚完成了一次新实验。
 
 ### 复现核心实验
 
@@ -442,7 +442,7 @@ Rscript tests/testthat.R
 Rscript scripts/run_baseline.R --models=all
 ```
 
-该入口以按样本随机划分方案拟合并调优五种已注册模型，属于高成本训练步骤。成功后会写入 `artifacts/results/baseline_metrics.csv`、`artifacts/manifests/baseline_run_manifest.csv` 以及 `artifacts/runs/` 下的运行目录；它们支持按样本指标行和调优审计。
+该入口以按样本随机划分方案拟合并调优五种已注册模型，属于高成本训练步骤。成功后会写入 `artifacts/results/baseline_metrics.csv`、`artifacts/manifests/baseline_run_manifest.csv` 以及 `artifacts/runs/` 下的运行目录。这些输出为按样本指标和调优记录提供证据。
 
 再运行参与者隔离方案：
 
@@ -450,15 +450,15 @@ Rscript scripts/run_baseline.R --models=all
 Rscript scripts/run_subjectwise.R --models=all
 ```
 
-这也是高成本训练步骤。它在保持参与者隔离的情况下拟合同样五种模型，并写入 `artifacts/results/subjectwise_metrics.csv`、更新 `artifacts/results/protocol_comparison.csv` 和方案比较图，同时在 `artifacts/runs/` 记录调优、混淆矩阵、诊断和清单。这些输出支持[结果与解读](#结果与解读)中的参与者隔离结果和描述性方案比较。
+这也是高成本训练步骤。它在保持参与者隔离的情况下拟合相同的五种模型，并写入 `artifacts/results/subjectwise_metrics.csv`、更新 `artifacts/results/protocol_comparison.csv` 和方案比较图，同时在 `artifacts/runs/` 记录调优、混淆矩阵、诊断和清单。这些输出支持[结果与解读](#结果与解读)中的参与者隔离结果和描述性方案比较。
 
-参与者隔离运行完成后，刷新稳定的发布图表：
+参与者隔离运行完成后，刷新 README 中的稳定图表：
 
 ```powershell
 Rscript scripts/update_portfolio_figures.R
 ```
 
-该脚本不拟合模型。它验证本地数据和已完成的参与者隔离清单，再刷新稳定的 PCA 图和 Random Forest 混淆矩阵。PCA 图只提供探索性证据；混淆矩阵定位[结果与解读](#结果与解读)中描述的类别错误。
+该脚本不拟合模型。它验证本地数据和已完成的参与者隔离清单，再刷新稳定的 PCA 图和 Random Forest 混淆矩阵。PCA 图只提供探索性证据；混淆矩阵展示[结果与解读](#结果与解读)中描述的类别间误判。
 
 最后渲染两份分析报告：
 
@@ -486,18 +486,18 @@ Rscript scripts/run_all.R --download-data --render
 | `artifacts/results/subjectwise_metrics.csv` | 已完成参与者隔离方案的指标。 | 面向官方未见参与者的泛化。 |
 | `artifacts/results/protocol_comparison.csv` | 两份指标表逐行对应的差异。 | 差异具有描述性，而非参与者重叠的因果估计。 |
 | [划分审计](artifacts/manifests/split_audit.csv) | 记录受保护训练、验证与测试边界的参与者分配和重叠检查。 | 参与者隔离方案保持预期的划分完整性。 |
-| [特征审计](artifacts/manifests/feature_audit.csv) | 记录方案级预测变量数量，并检查 `subject` 已被排除。 | 模型输入只包含获准的传感器特征。 |
+| [特征审计](artifacts/manifests/feature_audit.csv) | 记录方案级预测变量数量，并检查 `subject` 已被排除。 | 模型输入只包含经过验证的传感器特征。 |
 | [逐折特征审计](artifacts/manifests/feature_audit_folds.csv) | 记录每一折的特征选择和预处理边界检查。 | 特征决策只在相应训练折内学习。 |
 | `artifacts/runs/<run-id>/tuning/*.csv` | 完整候选网格分数和所选配置。 | 超参数来自训练划分内的交叉验证。 |
 | [按样本运行诊断](artifacts/runs/baseline-20260807T223636Z-2045e435-5003/diagnostics/) | 已完成按样本运行的类别平衡与折审计输出。 | 可审计基线划分与重采样结构。 |
 | [参与者隔离运行诊断](artifacts/runs/subjectwise-20260807T224705Z-2045e435-5003/diagnostics/) | 已完成参与者隔离运行的类别平衡与分组折审计输出。 | 可在运行层面审计按参与者分组的重采样。 |
-| 方案比较图 | 方案比较的发布版渲染。 | 指标差异的可视化摘要。 |
-| 参与者隔离 Random Forest 混淆矩阵 | 从完成的参与者隔离运行复制的混淆矩阵。 | Random Forest 解读背后的类别错误。 |
+| 方案比较图 | 渲染后的方案比较图。 | 指标差异的可视化摘要。 |
+| 参与者隔离 Random Forest 混淆矩阵 | 从完成的参与者隔离运行复制的混淆矩阵。 | 支持解读 Random Forest 的类别间误判。 |
 | PCA 活动投影图 | 所有公开窗口的 PCA 投影。 | 只支持探索性活动结构，不参与模型选择。 |
-| 已完成的按样本 HTML 报告 | 按样本方案的渲染分析。 | 其指标和调优的可追溯细节。 |
-| 已完成的参与者隔离 HTML 报告 | 参与者隔离方案的渲染分析。 | 其指标和错误分析的可追溯细节。 |
+| 已完成的按样本 HTML 报告 | 按样本方案的渲染分析。 | 可追溯该方案的指标与调参过程。 |
+| 已完成的参与者隔离 HTML 报告 | 参与者隔离方案的渲染分析。 | 可追溯该方案的指标与错误分析。 |
 
-参阅 [`data/README.md`](data/README.md) 了解固定数据来源、验证检查、署名要求和被忽略的本地数据目录。只有一次运行产生全部预期指标、调优表、混淆计数、边界审计、图表和完成记录后，发布结果才会刷新；英文与中文的结果及调优部分均来自相同的已验证输出。
+参阅 [`data/README.md`](data/README.md) 了解固定数据来源、验证检查、署名要求和被忽略的本地数据目录。只有一次运行产生全部预期指标、调优表、混淆计数、边界审计、图表和完成记录后，README 中的结果才会刷新；英文与中文的结果及调优部分均来自相同的已验证输出。
 
 ## 局限性
 
@@ -505,7 +505,7 @@ Rscript scripts/run_all.R --download-data --render
 - 官方测试集只有 9 名训练阶段未见参与者，因此一次划分不能量化总体层面的不确定性。
 - 同一参与者内的重叠窗口仍然相关。
 - 受控的智能手机研究结果未必能推广到其他设备、携带位置、人群或非受控环境。
-- 五类模型和有限的调优网格不构成最先进优化。
+- 五类模型和有限的调优网格并不代表对最先进性能进行了全面搜索。
 - 本仓库展示的是离线分析，而非已部署的实时、临床或安全系统。
 
 ## 扩展文档

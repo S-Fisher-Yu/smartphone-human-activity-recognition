@@ -561,7 +561,7 @@ build_readme_results <- function(
     rows,
     "",
     sprintf(
-      "**参与者隔离评估结果。** %s 在官方参与者互斥测试集上排名第一（Accuracy %.3f；Macro-F1 %.3f）。",
+      "**最佳参与者隔离结果。** %s 在官方参与者互斥测试集上排名第一（Accuracy %.3f；Macro-F1 %.3f）。",
       best$model_label,
       best$subjectwise_test_accuracy,
       best$subjectwise_test_macro_f1

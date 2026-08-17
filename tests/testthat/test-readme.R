@@ -22,12 +22,12 @@ test_that("README connects Windows commands to public evidence", {
     "artifacts/runs/"
   )
   required_workflow_limits <- c(
-    "| Run the complete workflow | Runs the complete core analysis workflow; refresh stable publication figures separately afterwards. |",
-    "| 运行完整流程 | 执行完整核心分析流程；稳定发布图需要随后单独刷新。 |"
+    "| Run the complete workflow | Runs the complete core analysis workflow; refresh stable README figures separately afterwards. |",
+    "| 运行完整流程 | 执行完整核心分析流程；README 中的稳定图表需要随后单独刷新。 |"
   )
   required_fast_check_contracts <- c(
     "It does not start the high-cost five-model experiment entry points or update recorded artifacts, but it does run lightweight KNN fits on synthetic test data.",
-    "它不会启动五模型高成本实验入口，也不会更新仓库产物；但会对合成测试数据执行轻量 KNN 拟合。"
+    "它不会启动需要训练全部五种模型的高成本实验流程，也不会更新仓库产物；但会对合成测试数据执行轻量 KNN 拟合。"
   )
   for (value in c(
     required_commands,
@@ -313,7 +313,7 @@ test_that("English and Chinese README results share quantitative evidence", {
   expect_identical(model_rows(english), model_rows(chinese))
   expect_match(
     paste(chinese, collapse = "\n"),
-    "参与者隔离评估结果",
+    "最佳参与者隔离结果",
     fixed = TRUE
   )
   expect_match(
